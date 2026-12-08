@@ -92,71 +92,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:3px soli
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:flex-end}.th{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:400;margin:0;cursor:pointer}.th img{height:120px;border:1px solid var(--line);background:#fff}.th.off img{opacity:.25}.pr input[type=checkbox],.th input[type=checkbox],.sec>label>input[type=checkbox]{width:auto;margin:0 6px 0 0;padding:0;min-height:0}
 @media(max-width:860px){header{position:static}.brand p{display:none}.two,.f3{grid-template-columns:1fr}.days{grid-template-columns:1fr}.days.w7{grid-template-columns:1fr}.wk{grid-template-columns:1fr}.bulkbar{top:0}}
 @media print{header,#app,#modal,#err{display:none!important}#pr{display:block!important;font-size:12pt}#pr h1{font-size:18pt}#pr h2{font-size:13pt;margin:12px 0 3px}#pr p{white-space:pre-wrap;margin:0}body{background:#fff}}
-</style><script>
-/* ===================== LESSON PLANNER SITE BRIDGE =====================
-   The planner below is the same one that runs inside the Lesson Plan Library
-   sheet. On this site it talks to YOUR sheet through the Lesson Planner Connect
-   script (connect/lesson-planner-connect.gs). The script link and key are kept
-   only in this browser; plans stay in your Google Sheet, never on GitHub. */
-(function(){
-var K='lp:conn',BLANK='https://docs.google.com/spreadsheets/d/1xzFPO21pYV1eEcFO6sl3zgQHjpXc7vcfW8WhGG1lmDw/copy';
-function get(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(x){return null}}
-function put(c){try{c?localStorage.setItem(K,JSON.stringify(c)):localStorage.removeItem(K)}catch(x){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-/* a connect link from another device: #connect=<code> */
-var m=/[#&]connect=([^&]+)/.exec(location.hash);
-if(m){try{var o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(o.url&&o.key)put({url:o.url,key:o.key})}catch(x){}history.replaceState(null,'',location.pathname+location.search)}
-window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});
-
-function call(fn,args,c){c=c||get();if(!c)return Promise.reject(new Error('Not connected yet'));
-  return fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,fn:fn,args:args||[]})})
-   .then(function(r){return r.json().catch(function(){throw new Error('The Connect script answered with something unexpected. Check it is deployed as a Web app for Anyone, and that you used the newest deployment link.')})})
-   .then(function(j){if(!j.ok){var er=new Error(j.error||'Request failed');er.code=j.code;throw er}return j.result})}
-window.LP_CALL=call;
-/* google.script.run, the website way */
-function runner(ok,no){return new Proxy({},{get:function(_,n){
-  if(n==='withSuccessHandler')return function(h){return runner(h,no)};
-  if(n==='withFailureHandler')return function(h){return runner(ok,h)};
-  if(n==='withUserObject')return function(){return runner(ok,no)};
-  return function(){call(n,[].slice.call(arguments)).then(function(r){ok&&ok(r)},function(er){if(er.code==='key')setupScreen(er.message);no&&no(er)})}}})}
-window.google={script:{run:runner()}};
-
-function startApp(cfg){window.__CFG=cfg||{};document.title=(__CFG['School name']?__CFG['School name']+' – ':'')+'Lesson Planner';
-  var r=document.querySelector('.brand .right');if(r&&!document.getElementById('lpConn'))r.insertAdjacentHTML('beforeend','<button id="lpConn" title="Connection to your Google Sheet">⚙️</button>');
-  document.getElementById('lpConn').onclick=function(){setupScreen()};
-  [].slice.call(document.querySelectorAll('script[type="text/plain"][data-app]')).forEach(function(s){var n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n)})}
-
-function setupScreen(msg){var c=get()||{},A=document.getElementById('app'),N=document.getElementById('nav'),here=location.href.split('#')[0].split('?')[0],raw=here.replace(/[^/]*$/,'')+'connect/lesson-planner-connect.gs';
-  if(N)N.innerHTML='';var nb=document.querySelector('[data-a="newPlan"]');if(nb)nb.style.display='none';
-  A.innerHTML='<div class="sec" style="max-width:760px;margin:0 auto 14px"><h2>🔌 Connect your Lesson Plan Library</h2>'+
-  '<p class="meta">Your plans live in your own Google Sheet. This site opens them through a small script in your Google account. It takes about 5 minutes, once.</p>'+
-  (msg?'<p style="background:#ffe1d9;color:#b23a1e;padding:8px 12px;border-radius:10px;font-weight:800">'+esc(msg)+'</p>':'')+
-  '<ol style="line-height:1.7;padding-left:20px"><li>No Lesson Plan Library yet? <a href="'+BLANK+'" target="_blank" rel="noopener">Make a copy of the blank one ↗</a>. Already have one? Use it.</li>'+
-  '<li>Tap <button id="lpCopy">📋 Copy the Connect script</button> then open <a href="https://script.new" target="_blank" rel="noopener">script.new ↗</a>, delete what is there and paste it. (<a href="'+raw+'" target="_blank" rel="noopener">see the script</a>)</li>'+
-  '<li>Paste your sheet link at the top of the script (<b>SHEET_LINK</b>). Choose <b>setup</b>, click <b>Run</b>, allow it, and copy the <b>KEY</b> from the Execution log.</li>'+
-  '<li><b>Deploy → New deployment → Web app</b>. Execute as <b>Me</b>, Who has access <b>Anyone</b>. Copy the <b>Web app URL</b>.</li>'+
-  '<li>Paste both here.</li></ol>'+
-  '<label>Web app URL</label><input id="lpUrl" class="w100" style="width:100%" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(c.url)+'">'+
-  '<label>Key</label><input id="lpKey" class="w100" style="width:100%" placeholder="Paste the key from the Execution log" value="'+esc(c.key)+'">'+
-  '<div class="bar" style="margin-top:12px"><button class="pri" id="lpGo">Connect</button>'+(c.url?'<button id="lpBack">Back to my planner</button><button id="lpLink">Copy a link for another device</button><button id="lpOff">Disconnect this device</button>':'')+'<span class="meta" id="lpMsg"></span></div>'+
-  '<p class="meta">The link and key are saved only in this browser. Anyone who opens this site without your key sees this page, not your plans.</p></div>';
-  var $=function(i){return document.getElementById(i)},say=function(t){$('lpMsg').textContent=t};
-  $('lpGo').onclick=function(){var t={url:$('lpUrl').value.trim(),key:$('lpKey').value.trim()};
-    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(t.url))return say('That link should start with https://script.google.com/macros/s/ and end with /exec');
-    if(!t.key)return say('Paste your key too');say('Checking…');
-    call('ping',[],t).then(function(r){put(t);say('Connected to '+r.sheet+'. Opening…');setTimeout(function(){location.reload()},500)},function(er){say('⚠️ '+er.message)})};
-  $('lpCopy').onclick=function(){fetch(raw).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){$('lpCopy').textContent='✅ Copied'},function(){window.open(raw,'_blank')})};
-  if($('lpBack'))$('lpBack').onclick=function(){location.reload()};
-  if($('lpOff'))$('lpOff').onclick=function(){put(null);location.reload()};
-  if($('lpLink'))$('lpLink').onclick=function(){var code=btoa(unescape(encodeURIComponent(JSON.stringify(get())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),u=here+'#connect='+code;
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){say('Copied. Open it once on the other device. It holds your key, so only send it to yourself.')},function(){prompt('Copy this link and open it once on the other device:',u)})}}
-window.LP_SETUP=setupScreen;
-
-document.addEventListener('DOMContentLoaded',function(){
-  if(!get())return setupScreen();
-  call('getConfig').then(startApp,function(er){setupScreen(er.code==='key'?er.message:'Could not reach your Lesson Plan Library: '+er.message)})});
-})();
-</script>
+</style><script src="lp-bridge.js"></script>
 </head><body><header><div class="brand"><span class="logo" aria-hidden="true">📚</span><div><h1>Lesson <span>Planner</span></h1><p>Plan it, schedule it, connect it to standards.</p></div><div class="right"><span id="saved"></span><button class="pri" data-a="newPlan">+ New plan</button></div></div><nav id="nav"></nav></header><div id="err"></div><main id="app">Loading your planner…</main><div id="pr"></div><div id="modal"></div>
 <script type="text/plain" data-app>
 var STD=[],L=[],P=[],K=[],S={gaps:false,stdt:'',v:'plans',g:'Status',pq:'',arch:false,f:{q:'',band:'',sub:'',cat:'',src:'',skill:'',cost:'',code:''},n:60,cur:null,mb:'K-2',mt:'Ohio',ms:'',sq:''};

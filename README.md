@@ -2,7 +2,24 @@
 
 A lesson planning site for teachers: a plan board, week and month calendar, standards map (Ohio, Extended and SEL), a resource library to attach to each part of a lesson, and **Print day** (every file for a day's lessons merged into one PDF).
 
-It's the same planner as the Lesson Plan Library app, as its own website. Your plans stay in **your own Google Sheet**. This site never stores them, and nothing about your plans is put on GitHub.
+It's the same planner as the Lesson Plan Library app, as its own website. Two ways to use it:
+
+- **🧪 Try it now:** no setup. Plans are saved in your browser (download a backup in ⚙️ now and then).
+- **🔗 Use my Google Sheet:** plans live in your own Lesson Plan Library sheet, on every device. Nothing about your plans is put on GitHub.
+
+## Library banks
+
+Tap **📚 Banks** to choose which libraries the planner pulls from. They show up in Resources, the Standards map and the "add to plan" suggestions, on top of your own sheet's library.
+
+| Bank | What's in it |
+| --- | --- |
+| 🧭 Ohio, Extended & SEL Standards | 3,215 standards with official links (standards only) |
+| 📚 Ohio Standards Resource Library | 2,279 resources tagged by Ohio, Extended and SEL standards |
+| 🆓 Free Resource Library | 266 free books, guides, AAC and Project Core materials, teacher sites |
+| 📘 Curriculum Units | 40 Unique Learning System units (sign-in needed) |
+| 🏫 Example School (EXAMPLE Elementary) | 114 free standards-tagged resources + 16 example plans |
+
+**Add or change a bank:** banks are files in the `banks` folder. Each one is `{ "head": [...], "rows": [[...], ...] }` using the same columns as the sheet's **All Resources** tab (or **Standards** tab for a standards bank). Add the file, then add a line for it in `banks/index.json` (`id`, `file`, `emoji`, `name`, `about`, `kind`: `resources` or `standards`, `count`). Banks are public, like the rest of this site: only put in resources you're happy to share.
 
 ## Set up your own copy
 
@@ -28,7 +45,9 @@ It's the same planner as the Lesson Plan Library app, as its own website. Your p
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole planner site |
+| `index.html` | The planner page |
+| `lp-bridge.js` | Connects the page to banks, Try it mode and your Google Sheet |
+| `banks/` | Library banks (`index.json` lists them) |
 | `connect/lesson-planner-connect.gs` | The script that connects the site to your Google Sheet |
 
-If you edit the planner in the sheet's own `Code.gs`, copy the page (everything inside `PAGE_`) into `index.html`. Leave the bridge script at the top of `index.html` as it is.
+If you edit the planner in the sheet's own `Code.gs`, copy the page (everything inside `PAGE_`) into `index.html`. Keep the `<script src="lp-bridge.js">` line at the top, and change every other `<script>` tag in the page to `<script type="text/plain" data-app>`.

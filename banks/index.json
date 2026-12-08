@@ -1,0 +1,48 @@
+[
+ {
+  "id": "standards",
+  "emoji": "🧭",
+  "name": "Ohio, Extended & SEL Standards",
+  "about": "Every Ohio Learning Standard, Extended Standard and SEL standard for K-12, with official links. Standards only, no resources.",
+  "kind": "standards",
+  "count": 3215,
+  "file": "standards.json"
+ },
+ {
+  "id": "ohio-library",
+  "emoji": "📚",
+  "name": "Ohio Standards Resource Library",
+  "about": "Worksheets, units and sites (TPT, K5 Learning, Super Teacher Worksheets, Nat Geo Kids and more) tagged by Ohio, Extended and SEL standards.",
+  "kind": "resources",
+  "count": 2279,
+  "file": "ohio-library.json"
+ },
+ {
+  "id": "free-library",
+  "emoji": "🆓",
+  "name": "Free Resource Library",
+  "about": "Free books, guides, AAC and Project Core materials and teacher sites from the Free Resource Library.",
+  "kind": "resources",
+  "count": 266,
+  "file": "free-library.json"
+ },
+ {
+  "id": "curriculum-units",
+  "emoji": "📘",
+  "name": "Curriculum Units",
+  "about": "Unique Learning System and other program units with direct links (sign-in needed), by band and subject.",
+  "kind": "resources",
+  "count": 40,
+  "file": "curriculum-units.json"
+ },
+ {
+  "id": "example-school",
+  "emoji": "🏫",
+  "name": "Example School (EXAMPLE Elementary)",
+  "about": "A small sample school library of free, standards-tagged resources, plus example lesson plans you can add to try the planner.",
+  "kind": "resources",
+  "count": 114,
+  "plans": 16,
+  "file": "example-school.json"
+ }
+]
