@@ -1,0 +1,569 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lesson Planner</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#1d1626;--mut:#5d5269;--line:#1d1626;--soft:#efe6f8;--plum:#5b3c88;--yel:#ffcf3f;--coral:#ff6b4a;--mint:#3fbf8f;--sIdea:#b9a6e0;--sPlanning:#ffcf3f;--sReady:#9fe3c6;--sTaught:#8ec5ff;--sArchived:#d9d4de}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--plum);color:#fff;padding:14px max(3vw,14px) 0;border-bottom:4px solid #1d1626;position:sticky;top:0;z-index:6}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand .logo{font-size:38px;line-height:1}
+.brand h1{font-size:clamp(24px,4vw,34px);font-weight:700}.brand h1 span{color:var(--yel)}.brand p{margin:0;font-weight:700;opacity:.9;font-size:14px}
+.brand .right{margin-left:auto;display:flex;gap:10px;align-items:center}#saved{color:#fff;opacity:.85;font-weight:700;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+nav button{color:#fff;border:0;font-weight:900;padding:9px 15px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.13);min-height:42px}
+nav button.on{background:var(--bg);color:var(--ink)}nav button:hover{background:rgba(255,255,255,.25)}nav button.on:hover{background:var(--bg)}
+button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;min-height:38px}
+button:hover{background:var(--soft)}
+.pri,.btn{background:var(--coral);color:#fff;border:3px solid #1d1626;box-shadow:3px 3px 0 #1d1626;border-radius:12px;font-weight:900}.pri:hover{background:#ff8166}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.mint{background:var(--mint);color:#1d1626}.btn.pl{background:var(--plum);color:#fff}
+.on{background:var(--yel);color:#1d1626}.link{border:0;background:none;color:var(--plum);padding:2px 4px;min-height:0;font-weight:900;text-decoration:underline}.x{border:0;background:none;color:var(--mut);padding:0 4px;min-height:0}
+select,input,textarea{border:2px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;max-width:100%;min-height:40px}textarea{width:100%;min-height:80px;resize:vertical}
+main{max-width:1360px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.grow{flex:1;min-width:200px}
+.sec{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.sec h2{font-size:21px;margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:900;margin:9px 0 3px}.bar>label{display:inline-flex;align-items:center;gap:4px;margin:0}.bar>label input[type=checkbox]{min-height:0;width:18px;height:18px}
+.meta{color:var(--mut);font-size:13px;font-weight:700}.empty{color:var(--mut);font-size:13px;font-weight:700;padding:6px 2px}
+.chip{display:inline-block;background:var(--soft);color:var(--plum);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900;margin:2px 3px 0 0}.chip.sel{background:#ffe1d9;color:#b23a1e}.chip.g{background:#eee;color:#555}
+.fav{width:16px;height:16px;vertical-align:-3px;margin-right:5px;border-radius:3px}.rname{font-weight:800;color:var(--ink);text-decoration:none}.rname:hover{color:var(--plum);text-decoration:underline}
+/* resource cards */
+.card{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px;margin-bottom:0;box-shadow:3px 3px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+/* plan cards */
+.plan{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--sPlanning);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer;box-shadow:2px 2px 0 var(--line);transition:transform .08s}
+.plan:hover{transform:translate(-1px,-1px)}.plan b{display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:16px;line-height:1.2;margin-bottom:3px}
+.plan[data-st=Idea]{border-left-color:var(--sIdea)}.plan[data-st=Ready]{border-left-color:var(--sReady)}.plan[data-st=Taught]{border-left-color:var(--sTaught)}.plan[data-st=Archived]{border-left-color:var(--sArchived);opacity:.75}
+.plan.untitled b{color:#b23a1e}.plan .mv{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}.plan .mv button{min-height:28px;padding:0 8px;font-size:12px;border-width:2px}
+.plan.dragging{opacity:.4}.plan .bk{width:20px;height:20px;min-height:0;float:right;margin:0 0 0 6px}
+.pill{display:inline-block;border:2px solid #1d1626;border-radius:99px;padding:0 8px;font-size:12px;font-weight:900;background:#fff;color:#1d1626}
+.pill.today{background:var(--yel)}.pill.past{background:#ffe1d9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start}
+.col{background:var(--soft);border:3px solid var(--line);border-radius:16px;padding:10px;min-height:140px}
+.col h3{margin:-10px -10px 10px;padding:9px 12px;font-size:17px;border-bottom:3px solid var(--line);border-radius:12px 12px 0 0;background:var(--sPlanning);display:flex;justify-content:space-between}
+.col[data-drop=Idea] h3{background:var(--sIdea)}.col[data-drop=Ready] h3{background:var(--sReady)}.col[data-drop=Taught] h3{background:var(--sTaught)}.col[data-drop=Archived] h3{background:var(--sArchived)}.col.nostat h3{background:#fff}
+.col.over,.day.over,.mday.over,.tray.over{outline:4px dashed var(--coral);outline-offset:-4px}
+.col details{margin-bottom:6px}.col summary{cursor:pointer;font-weight:900;font-size:13px;padding:4px 2px;color:var(--plum)}
+.bulkbar{position:sticky;top:120px;z-index:4;background:var(--yel);border:3px solid #1d1626;border-radius:14px;padding:8px 12px;box-shadow:3px 3px 0 #1d1626}
+/* dash */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:4px 4px 0 var(--line);text-align:left;display:block;width:100%}
+.stat .n{font:700 34px/1 Fredoka,sans-serif;display:block}.stat .l{font-weight:900;font-size:13px;color:var(--mut)}.stat .em{float:right;font-size:24px}
+.dash{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:4px 4px 0 var(--line);font-weight:900}
+.tile .em{font-size:28px;width:46px;height:46px;display:grid;place-items:center;background:var(--soft);border-radius:12px}.tile small{color:var(--mut);font-weight:700;font-size:12px}
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.wk .d{background:var(--soft);border-radius:10px;padding:6px;min-height:80px}.wk .d.today{background:#fff4c7;outline:3px solid var(--yel)}.wk .d h4{margin:0 0 4px;font-size:12px;font-weight:900}
+.wk .mini{display:block;width:100%;text-align:left;font-size:12px;font-weight:800;padding:3px 6px;min-height:0;margin-bottom:3px;border-width:2px;border-left-width:6px}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:2px dashed var(--soft)}.row:last-child{border-bottom:0}.row .t{flex:1}
+.row button{min-height:30px;padding:0 9px;font-size:12px}
+.bars .b{display:grid;grid-template-columns:140px 1fr 36px;gap:8px;align-items:center;font-weight:800;font-size:13px;margin:4px 0}
+.bars .track{height:16px;background:var(--soft);border-radius:99px;overflow:hidden;border:2px solid var(--line)}.bars .fill{height:100%;background:var(--plum)}
+/* calendar */
+.cal{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}@media(max-width:900px){.cal{grid-template-columns:1fr}}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.days.w7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.day{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px;min-height:260px}.day.today{background:#fff8dd}.day h3{font-size:16px;margin-bottom:6px}.day h3 small{display:block;font:800 12px Nunito,sans-serif;color:var(--mut)}
+.tray{background:var(--soft);border:3px dashed var(--plum);border-radius:14px;padding:10px;min-height:120px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.month .hd{font-weight:900;font-size:12px;text-align:center;color:var(--mut)}
+.mday{background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:92px;padding:4px;font-size:12px;cursor:pointer}.mday.out{opacity:.4}.mday.today{background:#fff4c7}.mday .dn{font-weight:900}
+.mday .mp{display:block;border-radius:6px;padding:1px 5px;margin-top:2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--sPlanning);border:0;text-align:left;width:100%;min-height:0;font-size:11px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:900}.legend span{display:inline-flex;gap:4px;align-items:center}.legend i{width:16px;height:16px;border-radius:4px;border:2px solid #1d1626;display:inline-block}.legend i.h0{background:#ffc2b3}.legend i.h1{background:#ffe27a}.legend i.h2{background:#bfeedb}.legend i.h3{background:#6fd3a8}
+/* standards tiles */
+.strand{margin-bottom:16px}.strand .sh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.strand .sh h3{font-size:18px}
+.cov{flex:1;min-width:140px;max-width:320px;height:14px;background:#ffe1d9;border:2px solid var(--line);border-radius:99px;overflow:hidden}.cov i{display:block;height:100%;background:var(--mint)}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.stile{border:2px solid var(--line);border-radius:12px;padding:7px 8px;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:2px;box-shadow:2px 2px 0 var(--line);background:#fff}
+.stile b{font:600 16px Fredoka,sans-serif}.stile small{font-size:11px;font-weight:700;color:#3a3145;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stile .ct{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;font-weight:900}
+.h0{background:#ffe1d9}.h1{background:#fff1b8}.h2{background:#d5f3e6}.h3{background:#9fe3c6}
+/* resource shelves */
+.shelf{margin-bottom:18px}.shelf .sh{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}.shelf .sh h3{font-size:19px}
+.shelf .rowx{display:grid;align-items:start;grid-auto-flow:column;grid-auto-columns:250px;gap:12px;overflow-x:auto;padding:2px 4px 10px}
+.browse{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}.browse button{border-radius:99px;min-height:34px;font-size:13px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:36px}.seg button.on{background:var(--yel)}
+/* adapt button */
+.adb{min-height:30px;padding:0 9px;font-size:12px;background:var(--mint);color:#1d1626;margin-left:6px}
+/* plan editor */
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w100{width:100%}.title{font:600 22px Fredoka,sans-serif;width:100%}
+.part{border-left:6px solid var(--plum);padding:4px 0 6px 10px;margin:10px 0}.part h3{margin:0 0 4px;font-size:15px}
+.pr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:2px solid var(--line);border-radius:10px;padding:6px 8px;margin:4px 0;background:#fff}.pr .n{flex:1;min-width:150px}.pr input{font-size:13px;padding:3px 6px;width:100%;min-height:32px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:3px solid var(--line);border-radius:12px}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--soft);font-size:14px;vertical-align:top}th{background:var(--soft)}.num{text-align:right}
+#modal{position:fixed;inset:0;background:rgba(29,22,38,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}#modal>div{background:#fff;border:3px solid #1d1626;border-radius:16px;padding:16px;width:460px;max-width:100%;max-height:85vh;overflow:auto}
+#err{display:none;background:#ffe1d9;color:#b23a1e;padding:8px 16px;font-weight:800}#pr{display:none}[hidden]{display:none!important}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:flex-end}.th{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:400;margin:0;cursor:pointer}.th img{height:120px;border:1px solid var(--line);background:#fff}.th.off img{opacity:.25}.pr input[type=checkbox],.th input[type=checkbox],.sec>label>input[type=checkbox]{width:auto;margin:0 6px 0 0;padding:0;min-height:0}
+@media(max-width:860px){header{position:static}.brand p{display:none}.two,.f3{grid-template-columns:1fr}.days{grid-template-columns:1fr}.days.w7{grid-template-columns:1fr}.wk{grid-template-columns:1fr}.bulkbar{top:0}}
+@media print{header,#app,#modal,#err{display:none!important}#pr{display:block!important;font-size:12pt}#pr h1{font-size:18pt}#pr h2{font-size:13pt;margin:12px 0 3px}#pr p{white-space:pre-wrap;margin:0}body{background:#fff}}
+</style><script>
+/* ===================== LESSON PLANNER SITE BRIDGE =====================
+   The planner below is the same one that runs inside the Lesson Plan Library
+   sheet. On this site it talks to YOUR sheet through the Lesson Planner Connect
+   script (connect/lesson-planner-connect.gs). The script link and key are kept
+   only in this browser; plans stay in your Google Sheet, never on GitHub. */
+(function(){
+var K='lp:conn',BLANK='https://docs.google.com/spreadsheets/d/1xzFPO21pYV1eEcFO6sl3zgQHjpXc7vcfW8WhGG1lmDw/copy';
+function get(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(x){return null}}
+function put(c){try{c?localStorage.setItem(K,JSON.stringify(c)):localStorage.removeItem(K)}catch(x){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* a connect link from another device: #connect=<code> */
+var m=/[#&]connect=([^&]+)/.exec(location.hash);
+if(m){try{var o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(o.url&&o.key)put({url:o.url,key:o.key})}catch(x){}history.replaceState(null,'',location.pathname+location.search)}
+window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});
+
+function call(fn,args,c){c=c||get();if(!c)return Promise.reject(new Error('Not connected yet'));
+  return fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,fn:fn,args:args||[]})})
+   .then(function(r){return r.json().catch(function(){throw new Error('The Connect script answered with something unexpected. Check it is deployed as a Web app for Anyone, and that you used the newest deployment link.')})})
+   .then(function(j){if(!j.ok){var er=new Error(j.error||'Request failed');er.code=j.code;throw er}return j.result})}
+window.LP_CALL=call;
+/* google.script.run, the website way */
+function runner(ok,no){return new Proxy({},{get:function(_,n){
+  if(n==='withSuccessHandler')return function(h){return runner(h,no)};
+  if(n==='withFailureHandler')return function(h){return runner(ok,h)};
+  if(n==='withUserObject')return function(){return runner(ok,no)};
+  return function(){call(n,[].slice.call(arguments)).then(function(r){ok&&ok(r)},function(er){if(er.code==='key')setupScreen(er.message);no&&no(er)})}}})}
+window.google={script:{run:runner()}};
+
+function startApp(cfg){window.__CFG=cfg||{};document.title=(__CFG['School name']?__CFG['School name']+' – ':'')+'Lesson Planner';
+  var r=document.querySelector('.brand .right');if(r&&!document.getElementById('lpConn'))r.insertAdjacentHTML('beforeend','<button id="lpConn" title="Connection to your Google Sheet">⚙️</button>');
+  document.getElementById('lpConn').onclick=function(){setupScreen()};
+  [].slice.call(document.querySelectorAll('script[type="text/plain"][data-app]')).forEach(function(s){var n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n)})}
+
+function setupScreen(msg){var c=get()||{},A=document.getElementById('app'),N=document.getElementById('nav'),here=location.href.split('#')[0].split('?')[0],raw=here.replace(/[^/]*$/,'')+'connect/lesson-planner-connect.gs';
+  if(N)N.innerHTML='';var nb=document.querySelector('[data-a="newPlan"]');if(nb)nb.style.display='none';
+  A.innerHTML='<div class="sec" style="max-width:760px;margin:0 auto 14px"><h2>🔌 Connect your Lesson Plan Library</h2>'+
+  '<p class="meta">Your plans live in your own Google Sheet. This site opens them through a small script in your Google account. It takes about 5 minutes, once.</p>'+
+  (msg?'<p style="background:#ffe1d9;color:#b23a1e;padding:8px 12px;border-radius:10px;font-weight:800">'+esc(msg)+'</p>':'')+
+  '<ol style="line-height:1.7;padding-left:20px"><li>No Lesson Plan Library yet? <a href="'+BLANK+'" target="_blank" rel="noopener">Make a copy of the blank one ↗</a>. Already have one? Use it.</li>'+
+  '<li>Tap <button id="lpCopy">📋 Copy the Connect script</button> then open <a href="https://script.new" target="_blank" rel="noopener">script.new ↗</a>, delete what is there and paste it. (<a href="'+raw+'" target="_blank" rel="noopener">see the script</a>)</li>'+
+  '<li>Paste your sheet link at the top of the script (<b>SHEET_LINK</b>). Choose <b>setup</b>, click <b>Run</b>, allow it, and copy the <b>KEY</b> from the Execution log.</li>'+
+  '<li><b>Deploy → New deployment → Web app</b>. Execute as <b>Me</b>, Who has access <b>Anyone</b>. Copy the <b>Web app URL</b>.</li>'+
+  '<li>Paste both here.</li></ol>'+
+  '<label>Web app URL</label><input id="lpUrl" class="w100" style="width:100%" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(c.url)+'">'+
+  '<label>Key</label><input id="lpKey" class="w100" style="width:100%" placeholder="Paste the key from the Execution log" value="'+esc(c.key)+'">'+
+  '<div class="bar" style="margin-top:12px"><button class="pri" id="lpGo">Connect</button>'+(c.url?'<button id="lpBack">Back to my planner</button><button id="lpLink">Copy a link for another device</button><button id="lpOff">Disconnect this device</button>':'')+'<span class="meta" id="lpMsg"></span></div>'+
+  '<p class="meta">The link and key are saved only in this browser. Anyone who opens this site without your key sees this page, not your plans.</p></div>';
+  var $=function(i){return document.getElementById(i)},say=function(t){$('lpMsg').textContent=t};
+  $('lpGo').onclick=function(){var t={url:$('lpUrl').value.trim(),key:$('lpKey').value.trim()};
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(t.url))return say('That link should start with https://script.google.com/macros/s/ and end with /exec');
+    if(!t.key)return say('Paste your key too');say('Checking…');
+    call('ping',[],t).then(function(r){put(t);say('Connected to '+r.sheet+'. Opening…');setTimeout(function(){location.reload()},500)},function(er){say('⚠️ '+er.message)})};
+  $('lpCopy').onclick=function(){fetch(raw).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){$('lpCopy').textContent='✅ Copied'},function(){window.open(raw,'_blank')})};
+  if($('lpBack'))$('lpBack').onclick=function(){location.reload()};
+  if($('lpOff'))$('lpOff').onclick=function(){put(null);location.reload()};
+  if($('lpLink'))$('lpLink').onclick=function(){var code=btoa(unescape(encodeURIComponent(JSON.stringify(get())))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),u=here+'#connect='+code;
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){say('Copied. Open it once on the other device. It holds your key, so only send it to yourself.')},function(){prompt('Copy this link and open it once on the other device:',u)})}}
+window.LP_SETUP=setupScreen;
+
+document.addEventListener('DOMContentLoaded',function(){
+  if(!get())return setupScreen();
+  call('getConfig').then(startApp,function(er){setupScreen(er.code==='key'?er.message:'Could not reach your Lesson Plan Library: '+er.message)})});
+})();
+</script>
+</head><body><header><div class="brand"><span class="logo" aria-hidden="true">📚</span><div><h1>Lesson <span>Planner</span></h1><p>Plan it, schedule it, connect it to standards.</p></div><div class="right"><span id="saved"></span><button class="pri" data-a="newPlan">+ New plan</button></div></div><nav id="nav"></nav></header><div id="err"></div><main id="app">Loading your planner…</main><div id="pr"></div><div id="modal"></div>
+<script type="text/plain" data-app>
+var STD=[],L=[],P=[],K=[],S={gaps:false,stdt:'',v:'plans',g:'Status',pq:'',arch:false,f:{q:'',band:'',sub:'',cat:'',src:'',skill:'',cost:'',code:''},n:60,cur:null,mb:'K-2',mt:'Ohio',ms:'',sq:''};
+var ST=['Idea','Planning','Ready','Taught'],PARTS=['Teacher Prep','Opening','Teach','Practice','Check','Home Connection'];
+var I={id:0,n:1,src:2,l:3,cat:4,sub:5,g:6,cost:7,d:9,b:10,subj:11,sk:12,o:13,x:14,s:15,show:17};
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(i){return document.getElementById(i)}function sp(s){return String(s||'').split(/;\s*/).filter(Boolean)}function uq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function fail(m){var b=$('err');b.style.display='block';b.textContent='Something went wrong: '+(m&&m.message||m)}
+function run(fn){var a=[].slice.call(arguments,1);return new Promise(function(ok){var r=google.script.run.withFailureHandler(fail).withSuccessHandler(ok);r[fn].apply(r,a)})}
+function host(u){try{return new URL(u).hostname}catch(x){return ''}}function fav(u){var h=host(u);return h?'<img class="fav" alt="" src="https://www.google.com/s2/favicons?sz=32&domain='+e(h)+'">':''}
+function safe(u){return /^https?:/i.test(u||'')?e(u):'#'}
+function gb(c){var r=STD.filter(function(x){return x.Code===c})[0];return r?r.Band:''}
+function nav(){$('nav').innerHTML=[['plans','Lesson Plans'],['res','Resources'],['map','Standards Map'],['print','Print day']].map(function(x){return '<button data-a="go" data-v="'+x[0]+'" class="'+(S.v===x[0]&&!S.cur?'on':'')+'">'+x[1]+'</button>'}).join('')}
+function draw(){nav();var A=$('app');if(S.cur)return drawPlan(A);if(S.std)return drawStd(A);if(S.v==='print')return drawPrint(A);if(S.v==='plans')return drawBoard(A);if(S.v==='res')return drawRes(A);drawMap(A)}
+function links(id){return K.filter(function(k){return k['Plan ID']===id})}
+function drawBoard(A){var groups=S.g==='Status'?ST.concat(S.arch?['Archived']:[]):uq(P.map(function(p){return p[S.g]||'Not set'})).sort();var q=S.pq.toLowerCase();
+var list=P.filter(function(p){return (S.arch||p.Status!=='Archived')&&(!q||JSON.stringify(p).toLowerCase().indexOf(q)>=0)});
+var h='<div class="bar"><input class="grow" data-pq placeholder="Search your plans" value="'+e(S.pq)+'"><label style="margin:0">Group by</label><select data-g>'+['Status','Subject','Grade Band','Group'].map(function(g){return '<option'+(g===S.g?' selected':'')+'>'+g+'</option>'}).join('')+'</select><button data-a="arch">'+(S.arch?'Hide':'Show')+' archived</button></div>';
+if(!P.length)h+='<div class="sec"><h2>No plans yet</h2><p>Start with <b>+ New plan</b>, or open <b>Standards Map</b> or <b>Resources</b> and start a plan from a standard or a resource.</p></div>';
+h+='<div class="cols">'+groups.map(function(g){var c=list.filter(function(p){return S.g==='Status'?(p.Status||'Idea')===g:(p[S.g]||'Not set')===g});return '<div class="col"><h3>'+e(g)+' ('+c.length+')</h3>'+c.map(card).join('')+'</div>'}).join('')+'</div>';A.innerHTML=h}
+function card(p){var k=links(p['Plan ID']),c=sp(p['Ohio Standards']).concat(sp(p['Extended Standards'])).slice(0,3),s=sp(p['SEL Standards']).slice(0,2);
+return '<div class="card plan" data-a="open" data-id="'+e(p['Plan ID'])+'"><b>'+e(p.Title||'Untitled plan')+'</b><div class="meta">'+e([p.Subject,p['Grade Band'],p.Group].filter(Boolean).join(' · '))+'</div><div>'+c.map(function(x){return '<span class="chip">'+e(x)+'</span>'}).join('')+s.map(function(x){return '<span class="chip sel">'+e(x)+'</span>'}).join('')+'</div><div style="margin-top:6px">'+uq(k.map(function(x){return host(x.Link)})).slice(0,7).map(function(h){return fav('https://'+h)}).join('')+'<span class="meta">'+k.length+' resource'+(k.length===1?'':'s')+'</span></div></div>'}
+function opts(lab,key,vals){return '<select data-rf="'+key+'"><option value="">'+lab+'</option>'+vals.map(function(v){return '<option'+(S.f[key]===v?' selected':'')+'>'+e(v)+'</option>'}).join('')+'</select>'}
+function drawRes(A){var src=uq(L.map(function(r){return r[I.src]})).sort(),cat=uq(L.map(function(r){return r[I.cat]})).sort(),sub=uq([].concat.apply([],L.map(function(r){return sp(r[I.subj])}))).sort(),sk=uq([].concat.apply([],L.map(function(r){return sp(r[I.sk])}))).sort();
+A.innerHTML='<div class="bar"><input class="grow" data-rf="q" placeholder="Search name, description, skill or standard" value="'+e(S.f.q)+'">'+opts('All grade bands','band',['K-2','3-5','6-8','9-12'])+opts('Ohio, Extended or SEL','type',['Ohio','Extended','SEL'])+'<select id="rstd" data-rcode style="max-width:320px"></select>'+opts('All subjects','sub',sub)+opts('All categories','cat',cat)+opts('All skills','skill',sk)+opts('All sources','src',src)+opts('Any cost','cost',['Free','Paid','Membership'])+'</div>'+(S.f.code?'<div class="bar"><span class="chip">Standard '+e(S.f.code)+'</span><button class="link" data-a="clearCode">clear</button></div>':'')+'<div class="meta" id="count"></div><div class="grid" id="results" style="margin-top:8px"></div><div style="text-align:center;margin:12px"><button id="more" data-a="more">Show more</button></div>';rstd();results()}
+function match(){var f=S.f,w=f.q.toLowerCase().split(/\s+/).filter(Boolean);return L.filter(function(r){if(f.band&&r[I.b].indexOf(f.band)<0)return false;if(f.sub&&sp(r[I.subj]).indexOf(f.sub)<0)return false;if(f.cat&&r[I.cat]!==f.cat)return false;if(f.src&&r[I.src]!==f.src)return false;if(f.cost&&r[I.cost]!==f.cost)return false;if(f.skill&&sp(r[I.sk]).indexOf(f.skill)<0)return false;if(f.code&&!fit(sp(r[I.o]+';'+r[I.x]+';'+r[I.s]),f.code))return false;if(w.length){var t=r.join(' ').toLowerCase();for(var i=0;i<w.length;i++)if(t.indexOf(w[i])<0)return false}return true})}
+function results(){var m=match();$('count').textContent=m.length.toLocaleString()+' resources';$('results').innerHTML=m.slice(0,S.n).map(function(r){return rcard(r)}).join('');$('more').hidden=m.length<=S.n}
+function rcard(r,inPlan){var c=sp(r[I.o]).concat(sp(r[I.x])).slice(0,3),s=sp(r[I.s]).slice(0,2);return '<div class="card">'+fav(r[I.l])+'<a class="rname" target="_blank" rel="noopener" href="'+safe(r[I.l])+'">'+e(r[I.n])+'</a><div class="meta">'+e([r[I.src],r[I.g],r[I.cost]].filter(Boolean).join(' · '))+(String(r[I.show]).toUpperCase()==='FALSE'?' · <b>private</b>':'')+'</div>'+(r[I.d]?'<div class="meta">'+e(r[I.d].slice(0,110))+'</div>':'')+'<div>'+c.map(function(x){return '<span class="chip">'+e(x)+'</span>'}).join('')+s.map(function(x){return '<span class="chip sel">'+e(x)+'</span>'}).join('')+(!c.length&&!s.length&&r[I.sk]?'<span class="chip g">'+e(sp(r[I.sk])[0])+'</span>':'')+'</div><div style="margin-top:6px">'+(inPlan?PARTS.map(function(p){return ''}).join('')+'<select data-addto="'+e(r[I.id])+'"><option value="">+ Add to…</option>'+PARTS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select>':'<button data-a="pick" data-id="'+e(r[I.id])+'">+ Add to plan</button>')+'</div></div>'}
+function idx(){if(window.IX)return IX;var o={};L.forEach(function(r){sp(r[I.o]+';'+r[I.x]+';'+r[I.s]).forEach(function(c){var a=o[c]=o[c]||{n:0,sk:{}};a.n++;sp(r[I.sk]).forEach(function(s){a.sk[s]=(a.sk[s]||0)+1})})});window.IX=o;return o}
+function cnt(rec,ix){var a=ix[rec.Code];if(a||rec.Type!=='SEL')return a||{n:0,sk:{}};return ix[rec.Code.split('.')[0]]||{n:0,sk:{}}}
+function drawMap(A){var ix=idx(),pc=S.mt==='Ohio'?'Ohio Standards':S.mt==='Extended'?'Extended Standards':'SEL Standards',all=STD.filter(function(r){return r.Type===S.mt&&(r.Band===S.mb||r.Band==='All')&&(!S.ms||r.Subject===S.ms)}),rows=S.gaps?all.filter(function(r){return !cnt(r,ix).n}):all,have=all.filter(function(r){return cnt(r,ix).n}).length,sub=uq(STD.filter(function(r){return r.Type===S.mt}).map(function(r){return r.Subject})).sort();
+A.innerHTML='<div class="bar"><select data-mb>'+['K-2','3-5','6-8','9-12'].map(function(x){return '<option'+(x===S.mb?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select data-mt>'+['Ohio','Extended','SEL'].map(function(x){return '<option'+(x===S.mt?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select data-ms><option value="">All subjects</option>'+sub.map(function(x){return '<option'+(x===S.ms?' selected':'')+'>'+e(x)+'</option>'}).join('')+'</select><button data-a="gaps" class="'+(S.gaps?'on':'')+'">Only gaps</button><span class="meta">'+have+' of '+all.length+' standards have resources</span></div><table><thead><tr><th>Standard</th><th>Subject / skill</th><th class="num">Resources</th><th class="num">Plans</th><th></th></tr></thead><tbody>'+rows.map(function(r){var c=r.Code,o=cnt(r,ix),sk=Object.keys(o.sk).sort(function(a,b){return o.sk[b]-o.sk[a]}).slice(0,2).join(', '),pl=P.filter(function(p){return p.Status!=='Archived'&&sp(p[pc]).indexOf(c)>=0}).length;return '<tr><td><button class="link" data-a="std" data-c="'+e(c)+'" data-t="'+e(r.Type)+'"><b>'+e(c)+'</b></button>'+(r['Official Wording']?' <span class="chip g">wording</span>':'')+'</td><td>'+e(sk||r.Subject)+'</td><td class="num">'+(o.n?'<button class="link" data-a="codeRes" data-c="'+e(c)+'">'+o.n+'</button>':'<span class="chip sel">0</span>')+'</td><td class="num">'+pl+'</td><td><button data-a="fromCode" data-c="'+e(c)+'">Start plan</button></td></tr>'}).join('')+'</tbody></table>'}
+var OFF={ela:['English language arts standards','https://education.ohio.gov/Topics/Learning-in-Ohio/English-Language-Art/English-Language-Arts-Standards'],math:['Mathematics standards','https://education.ohio.gov/Topics/Learning-in-Ohio/Ohio-s-Learning-Standards-in-Mathematics/Ohio-s-Learning-Standards-in-Mathematics'],sci:['Science standards','https://education.ohio.gov/Topics/Learning-in-Ohio/Science/Ohios-Learning-Standards-and-MC'],ss:['Social studies standards','https://education.ohio.gov/Topics/Learning-in-Ohio/Social-Studies/Ohio-s-Learning-Standards-for-Social-Studies'],sel:['Social and emotional learning standards','https://education.ohio.gov/Topics/Learning-in-Ohio/Social-Emotional-Learning-Standards'],xm:['Extended mathematics standards','https://education.ohio.gov/getattachment/Topics/Special-Education/Ohios-Learning-Standards-Extended/MathExtStrdsFinal_092418-1.pdf.aspx?lang=en-US'],xe:['Extended ELA standards','https://ocali.org/storage/ocali-ims-sites/ocali-ims-ocali/documents/ExtendedStandardsEnglishVersion2.pdf']};
+function offFor(c){if(/^[A-E]\d/.test(c))return ['sel'];if(/(^|\.)(RF|RL|RI|W|SL|L)\./.test(c)||/^(RF|RL|RI|W|SL|L)\./.test(c))return ['ela','xe'];if(/\.(OA|NBT|NF|MD|G|CC)\./.test(c))return ['math','xm'];if(/\.(ESS|LS|PS)\./.test(c)||/\.(ESS|LS|PS)\.\d/.test(c))return ['sci'];return ['ss']}
+function drawStd(A){var c=S.std,rec=STD.filter(function(r){return r.Code===c&&(!S.stdt||r.Type===S.stdt)})[0]||{Code:c,Type:S.stdt||'',Parent:'',Subject:''},base=rec.Parent||c,fam=uq(STD.filter(function(r){return r.Code===base||r.Parent===base}).map(function(r){return r.Code}));if(fam.indexOf(c)<0)fam.push(c);
+var codes=fam.sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}),act=S.stdf&&codes.indexOf(S.stdf)>=0?[S.stdf]:codes,hit=function(a,x){return a.indexOf(x)>=0||(/^[A-E]\d/.test(x)&&a.indexOf(x.split('.')[0])>=0)},rs=L.filter(function(r){var a=sp(r[I.o]+';'+r[I.x]+';'+r[I.s]);return act.some(function(x){return hit(a,x)})}),sk=uq([].concat.apply([],rs.map(function(r){return sp(r[I.sk])}))).slice(0,3);
+var pl=P.filter(function(p){return p.Status!=='Archived'&&act.some(function(x){return sp(p['Ohio Standards']+';'+p['Extended Standards']+';'+p['SEL Standards']).indexOf(x)>=0})}),fc=S.stdf||c,fr=STD.filter(function(r){return r.Code===fc})[0]||rec,li=uq(STD.filter(function(r){return codes.indexOf(r.Code)>=0}).map(function(r){return r.Type+'|'+r['Official Link']}));
+A.innerHTML='<div class="bar"><button data-a="stdBack">← Standards Map</button><span class="grow"></span><button class="pri" data-a="fromCode" data-c="'+e(c)+'">Start plan from '+e(c)+'</button></div><div class="sec"><h2 style="font-size:20px">'+e(c)+'</h2><div class="meta">'+e(sk.join(', ')||rec.Subject)+'</div><label>Official Ohio document</label>'+li.map(function(x){var p=x.split('|');return '<a target="_blank" rel="noopener" href="'+safe(p[1])+'" style="margin-right:14px">'+e(p[0])+' PDF ↗</a>'}).join('')+'<label>Standards that fit together</label><div class="bar" style="margin:0"><button data-a="stdf" data-c="" class="'+(!S.stdf?'on':'')+'">All</button>'+codes.map(function(x){return '<button data-a="stdf" data-c="'+e(x)+'" class="'+(S.stdf===x?'on':'')+'">'+e(x)+'</button>'}).join('')+'</div><label>Official wording for '+e(fc)+'</label><textarea data-wc="'+e(fc)+'" data-wt="'+e(fr.Type)+'" placeholder="Paste the wording from the official document. It saves automatically.">'+e(fr['Official Wording'])+'</textarea></div>'+(pl.length?'<div class="sec"><h2>Your plans</h2>'+pl.map(card).join('')+'</div>':'')+'<div class="meta" style="margin-bottom:6px">'+rs.length.toLocaleString()+' resources</div><div class="grid">'+rs.slice(0,150).map(function(r){return rcard(r)}).join('')+'</div>'}
+function fit(a,c){if(a.indexOf(c)>=0)return true;for(var i=0;i<a.length;i++){if(a[i].indexOf(c)===0&&/^[a-c]\d?$/.test(a[i].slice(c.length)))return true}return /^[A-E]\d/.test(c)&&a.indexOf(c.split('.')[0])>=0}
+function stdOpt(t,b,s,first){var ix=idx();return '<option value="">'+first+'</option>'+STD.filter(function(r){return (!t||r.Type===t)&&(!b||r.Band===b||r.Band==='All')&&(!s||r.Subject===s)&&(r.Type!=='SEL'||r.Band!=='All'||r.Code.indexOf('.')<0)}).map(function(r){var a=cnt(r,ix),k=Object.keys(a.sk).sort(function(x,y){return a.sk[y]-a.sk[x]})[0]||'';return '<option value="'+e(r.Code)+'">'+e(r.Code+(k?' – '+k:'')+' ('+a.n+')')+'</option>'}).join('')}
+function rstd(){var x=$('rstd');if(x)x.innerHTML=stdOpt(S.f.type||'',S.f.band,S.f.sub,'Standard');if(x&&S.f.code)x.value=S.f.code}
+function mon(d){var w=(d.getDay()+6)%7,x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+function weeks(){var n=new Date(),y=n.getMonth()>=6?n.getFullYear():n.getFullYear()-1,d=new Date(y,7,1),o=[];d=new Date(mon(d)+'T12:00:00');while(d.getFullYear()<y+1||d.getMonth()<7){o.push([mon(d),'Week of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})]);d.setDate(d.getDate()+7)}return o}
+function weekSel(p){return '<div><label>Week</label><select class="w100" data-f="Date"><option value="">Choose a week</option>'+weeks().map(function(w){return '<option value="'+w[0]+'"'+(p.Date===w[0]?' selected':'')+'>'+w[1]+'</option>'}).join('')+'</select></div>'}
+function groupSel(p){var g=uq(P.map(function(x){return x.Group})).sort();if(S.newg)return '<div><label>New group</label><input class="w100" data-f="Group" value="'+e(p.Group)+'" placeholder="Group name"></div>';return '<div><label>Group</label><select class="w100" data-f="Group"><option value="">Choose a group</option>'+g.map(function(x){return '<option'+(x===p.Group?' selected':'')+'>'+e(x)+'</option>'}).join('')+'<option value="__new">+ Add a new group</option></select></div>'}
+var PF={Ohio:'Ohio Standards',Extended:'Extended Standards',SEL:'SEL Standards'};
+function pchips(){var p=S.cur,b=$('pchips');if(!b)return;b.innerHTML=Object.keys(PF).map(function(t){return sp(p[PF[t]]).map(function(c){return '<span class="chip'+(t==='SEL'?' sel':'')+'">'+e(c)+' <button class="x" data-a="pstdRm" data-t="'+t+'" data-c="'+e(c)+'">✕</button></span>'}).join('')}).join('')||'<span class="empty">No standards picked yet</span>';var ok=STD.some(function(r){return r.Subject===p.Subject});$('pstd').innerHTML=stdOpt(S.pt||'Ohio',p['Grade Band'],ok?p.Subject:'','Pick a standard to add')}
+var FLD=[['Objective','What students will do'],['Materials','Materials'],['Opening','Opening'],['Teach','Teach'],['Guided Practice','Guided practice'],['Independent Practice','Independent practice'],['Supports','Supports and accommodations'],['Data / Check','Data / check for understanding'],['Closing','Closing'],['Notes','Notes']];
+function cl(){return links(S.cur['Plan ID'])}
+function drawPlan(A){var p=S.cur,bands=['','K-2','3-5','6-8','9-12'],subs=['','English Language Arts','Math','Science','Social Studies','Social-Emotional Learning','Life Skills','Behavior','Other'];
+function inp(k,lab,ph){return '<div><label>'+lab+'</label><input class="w100" data-f="'+e(k)+'" value="'+e(p[k])+'" placeholder="'+e(ph||'')+'"></div>'}
+function sel(k,lab,v){return '<div><label>'+lab+'</label><select class="w100" data-f="'+e(k)+'">'+v.map(function(x){return '<option'+((p[k]||'')===x?' selected':'')+'>'+e(x)+'</option>'}).join('')+'</select></div>'}
+A.innerHTML='<div class="bar"><button data-a="back">← All plans</button><label style="margin:0;font-weight:400"><input type="checkbox" data-share'+(String(p.Share).toUpperCase()==='TRUE'?' checked':'')+'> Share on public site</label><span class="meta">Group, Supports, Data and Notes stay private</span><span class="grow"></span><button data-a="pdFromPlan">Print this day’s files</button><button data-a="print">Print or save PDF</button><button data-a="archive">'+(p.Status==='Archived'?'Restore':'Archive')+'</button></div><div class="two"><div><div class="sec"><input class="title" data-f="Title" placeholder="Lesson title" value="'+e(p.Title)+'"><div class="f3">'+sel('Status','Status',ST.concat(['Archived']))+sel('Subject','Subject',subs)+sel('Grade Band','Grade band',bands)+groupSel(p)+weekSel(p)+sel('Time','Time',['','15 min','20 min','30 min','45 min','60 min','90 min'])+'</div><label>Standards</label><div id="pchips"></div><div class="bar" style="margin:6px 0"><select data-pt>'+['Ohio','Extended','SEL'].map(function(x){return '<option'+(x===(S.pt||'Ohio')?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select class="grow" id="pstd" data-pstd></select></div><button class="link" data-a="pull">Pull standards from linked resources</button></div><div class="sec"><h2>Written plan</h2>'+FLD.map(function(f){return '<label>'+f[1]+'</label><textarea data-f="'+e(f[0])+'">'+e(p[f[0]])+'</textarea>'}).join('')+'</div></div><div><div class="sec"><h2>Lesson flow</h2><div id="flow"></div></div><div class="sec"><h2>Connect resources</h2><div class="meta">Shows resources that share this plan’s standards. Search to find anything else.</div><input class="w100" style="margin:6px 0" id="sq" placeholder="Search all resources" value="'+e(S.sq)+'"><div id="sugg"></div></div></div></div>';flow();sugg();pchips()}
+function flow(){var k=cl();$('flow').innerHTML=PARTS.map(function(pt){var r=k.filter(function(x){return x['Lesson Part']===pt});return '<div class="part"><h3>'+pt+'</h3>'+(r.length?r.map(function(x){return '<div class="pr"><span class="n">'+fav(x.Link)+'<a class="rname" target="_blank" rel="noopener" href="'+safe(x.Link)+'">'+e(x['Resource Name'])+'</a></span><select data-mv="'+e(x['Resource ID'])+'">'+PARTS.map(function(q){return '<option'+(q===pt?' selected':'')+'>'+q+'</option>'}).join('')+'</select><button class="x" title="Remove" data-a="rm" data-id="'+e(x['Resource ID'])+'">✕</button><input data-note="'+e(x['Resource ID'])+'" placeholder="How you will use it" value="'+e(x.Note)+'"></div>'}).join(''):'<div class="empty">Nothing here yet</div>')+'</div>'}).join('')+ULINK()}
+function sugg(){var p=S.cur,q=S.sq.toLowerCase().split(/\s+/).filter(Boolean),have=cl().map(function(k){return k['Resource ID']}),codes=sp(p['Ohio Standards']).concat(sp(p['Extended Standards'])).concat(sp(p['SEL Standards'])),m;
+if(q.length)m=L.filter(function(r){var t=r.join(' ').toLowerCase();return q.every(function(w){return t.indexOf(w)>=0})});else if(codes.length)m=L.map(function(r){var a=sp(r[I.o]+';'+r[I.x]+';'+r[I.s]),n=codes.filter(function(c){return a.indexOf(c)>=0}).length;return {r:r,n:n}}).filter(function(o){return o.n}).sort(function(a,b){return b.n-a.n}).map(function(o){return o.r});else m=[];
+m=m.filter(function(r){return have.indexOf(r[I.id])<0});$('sugg').innerHTML=(m.length?'<div class="meta">'+m.length.toLocaleString()+' found</div>':'<div class="empty">'+(q.length?'No matches':'Add a standard above or search here')+'</div>')+m.slice(0,20).map(function(r){return rcard(r,true)}).join('')}
+var tm;function dirty(){$('saved').textContent='Saving…';clearTimeout(tm);tm=setTimeout(saveNow,900)}
+function saveNow(){clearTimeout(tm);var p=S.cur;if(!p)return Promise.resolve();return run('savePlan',p).then(function(id){if(id){var was=p['Plan ID'];p['Plan ID']=id;if(!was)P.push(p);$('saved').textContent='Saved'}})}
+function pushLinks(){var id=S.cur['Plan ID'];return run('savePlanResources',id,cl().map(function(k){return {rid:k['Resource ID'],name:k['Resource Name'],link:k.Link,part:k['Lesson Part'],note:k.Note}})).then(function(){$('saved').textContent='Saved'})}
+function addRes(plan,r,part){K.push({'Plan ID':plan['Plan ID'],'Resource ID':r[I.id],'Resource Name':r[I.n],Link:r[I.l],'Lesson Part':part,Note:''})}
+function blank(o){var p={'Plan ID':'',Title:'',Status:'Planning',Subject:'','Grade Band':''};for(var k in o)p[k]=o[k];return p}
+function openPlan(p){S.cur=p;S.sq='';S.newg=false;draw();scrollTo(0,0)}
+var PD={date:'',plans:{},files:{},inc:{},pages:{},extra:[],withPlan:true,msg:'',url:''};
+function dayPlans(){if(!PD.date)return [];var w=mon(new Date(PD.date+'T12:00:00'));return P.filter(function(p){return p.Status!=='Archived'&&(p.Date===PD.date||p.Date===w)})}
+function pkey(k){return k['Plan ID']+'|'+k.Link}
+function ordered(k){return k.slice().sort(function(a,b){var x=PARTS.indexOf(a['Lesson Part']),y=PARTS.indexOf(b['Lesson Part']);return ((x<0?99:x)-(y<0?99:y))||((+a.Order||0)-(+b.Order||0))})}
+function pdRows(){var o=[];dayPlans().forEach(function(p){if(!PD.plans[p['Plan ID']])return;ordered(links(p['Plan ID'])).forEach(function(x){o.push({key:pkey(x),link:x.Link})})});PD.extra.forEach(function(x){o.push({key:'X|'+x,link:x})});return o}
+function fileRow(key,name,link,part){var f=PD.files[key],bad=f&&f.ok===false,on=PD.inc[key]!==false&&!bad;
+var st=!f?'<span class="meta">not loaded yet</span>':f.loading?'<span class="meta">loading…</span>':f.ok?'<span class="chip">'+f.n+' page'+(f.n===1?'':'s')+'</span>':'<span class="chip sel">not printable</span> <span class="meta">'+e(f.why)+'</span>';
+var th='';if(f&&f.ok&&f.thumbs){th='<div class="thumbs">'+f.thumbs.map(function(u,i){var ok=!(PD.pages[key]&&PD.pages[key][i]===false);return '<label class="th'+(ok?'':' off')+'"><img alt="" src="'+u+'"><span><input type="checkbox" data-pg="'+e(key)+'" data-i="'+i+'"'+(ok?' checked':'')+'> '+(i+1)+'</span></label>'}).join('')+(f.n>f.thumbs.length?'<span class="meta">pages '+(f.thumbs.length+1)+'–'+f.n+' are included</span>':'')+'</div>'}
+return '<div class="pr" style="display:block"><label style="margin:0;font-weight:400;display:inline"><input type="checkbox" data-pdf="'+e(key)+'"'+(on?' checked':'')+(bad?' disabled':'')+'> '+fav(link)+'<a class="rname" target="_blank" rel="noopener" href="'+safe(link)+'">'+e(name)+'</a></label> <span class="meta">'+e(part)+'</span> '+st+th+'</div>'}
+function drawPrint(A){var ps=dayPlans();
+var h='<div class="sec"><h2>Print a day</h2><div class="meta">Pick a day. Files attached to that day’s plans, and to plans set to that week, are listed in lesson order. Tick what you want, load previews to untick single pages, then make one PDF.</div><div class="bar" style="margin-top:8px"><input type="date" data-pd value="'+e(PD.date)+'"><label style="margin:0;font-weight:400"><input type="checkbox" data-pdplan'+(PD.withPlan?' checked':'')+'> Put each written plan first</label><span class="grow"></span><button data-a="pdLoad"'+(ps.length||PD.extra.length?'':' disabled')+'>Load previews</button><button class="pri" data-a="pdMake"'+(ps.length||PD.extra.length?'':' disabled')+'>Make one PDF</button></div><div class="bar"><input class="grow" id="pdx" placeholder="Paste another Drive or Dropbox file link to add to this day"><button data-a="pdAdd">Add link</button></div>'+(PD.msg?'<div class="meta"><b>'+e(PD.msg)+'</b></div>':'')+(PD.url?'<div class="bar" style="margin-top:8px"><a class="pri" style="padding:6px 11px;border-radius:8px;text-decoration:none;color:#fff" href="'+PD.url+'" download="Print day '+e(PD.date)+'.pdf">Download PDF</a><button data-a="pdPrint">Print now</button><a href="'+PD.url+'" target="_blank" rel="noopener">Open in a new tab</a></div>':'')+'</div>';
+if(!PD.date)h+='<div class="empty">Choose a date to see that day’s plans.</div>';else if(!ps.length)h+='<div class="empty">No plans on this day or its week.</div>';
+ps.forEach(function(p){var id=p['Plan ID'];if(PD.plans[id]==null)PD.plans[id]=true;var k=ordered(links(id));
+h+='<div class="sec"><label style="margin:0 0 6px"><input type="checkbox" data-pdp="'+e(id)+'"'+(PD.plans[id]?' checked':'')+'> '+e(p.Title||'Untitled plan')+' <span class="meta">'+e(p.Date||'')+'</span></label>'+(PD.plans[id]?(k.map(function(x){return fileRow(pkey(x),x['Resource Name'],x.Link,x['Lesson Part'])}).join('')||'<div class="empty">No resources attached</div>'):'')+'</div>'});
+if(PD.extra.length)h+='<div class="sec"><h2>Added links</h2>'+PD.extra.map(function(x){return fileRow('X|'+x,x,x,'Added')}).join('')+'</div>';A.innerHTML=h}
+function lib(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no('Could not load '+src)};document.head.appendChild(s)})}
+var CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+function libs(){if(window.LIBS)return LIBS;window.LIBS=Promise.all([lib(CDN+'pdf-lib/1.17.1/pdf-lib.min.js'),lib(CDN+'pdf.js/2.16.105/pdf.min.js')]).then(function(){return fetch(CDN+'pdf.js/2.16.105/pdf.worker.min.js').then(function(r){return r.text()}).then(function(t){pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))})});return LIBS}
+function b64(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function loadOne(r){PD.files[r.key]={loading:true};return run('fileForPrint',r.link).then(function(x){if(!x||!x.ok){PD.files[r.key]={ok:false,why:x?x.why:'No reply'};return}var by=b64(x.b64);
+if(/image/.test(x.type)){PD.files[r.key]={ok:true,img:true,type:x.type,bytes:by,n:1,thumbs:[URL.createObjectURL(new Blob([by],{type:x.type}))]};return}
+return pdfjsLib.getDocument({data:by.slice()}).promise.then(function(doc){var t=[],n=doc.numPages,ch=Promise.resolve();for(var i=1;i<=Math.min(n,80);i++)(function(i){ch=ch.then(function(){return doc.getPage(i).then(function(pg){var v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:120/v.height}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise.then(function(){t[i-1]=c.toDataURL('image/jpeg',0.6)})})})})(i);return ch.then(function(){PD.files[r.key]={ok:true,bytes:by,n:n,thumbs:t}})})}).catch(function(err){PD.files[r.key]={ok:false,why:'Couldn’t read this file: '+(err&&err.message||err)}})}
+function loadAll(){var rows=pdRows().filter(function(r){var f=PD.files[r.key];return PD.inc[r.key]!==false&&(!f||f.loading)});if(!rows.length)return Promise.resolve();PD.msg='Loading '+rows.length+' file'+(rows.length===1?'':'s')+'…';draw();return libs().then(function(){var ch=Promise.resolve(),done=0;rows.forEach(function(r){ch=ch.then(function(){return loadOne(r)}).then(function(){done++;PD.msg='Loaded '+done+' of '+rows.length;draw()})});return ch})}
+function asc(s){return String(s||'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/[^\x20-\x7E\n]/g,'')}
+function planPages(doc,p,font,bold){var W=612,H=792,m=50,y=H-m,pg=doc.addPage([W,H]);
+function line(t,f,sz){if(y<m+sz){pg=doc.addPage([W,H]);y=H-m}pg.drawText(t,{x:m,y:y-sz,size:sz,font:f});y-=sz*1.4}
+function para(t,f,sz){asc(t).split('\n').forEach(function(par){var w=par.split(' '),cur='';w.forEach(function(x){var tr=cur?cur+' '+x:x;if(cur&&f.widthOfTextAtSize(tr,sz)>W-2*m){line(cur,f,sz);cur=x}else cur=tr});line(cur,f,sz)})}
+para(p.Title||'Lesson plan',bold,16);para([p.Subject,p['Grade Band'],p.Group,p.Date,p.Time].filter(Boolean).join(' | '),font,10);
+[['Ohio standards','Ohio Standards'],['Extended standards','Extended Standards'],['SEL standards','SEL Standards']].forEach(function(s){if(p[s[1]])para(s[0]+': '+p[s[1]],font,10)});
+FLD.forEach(function(f){if(p[f[0]]&&f[0]!=='Notes'){y-=4;para(f[1],bold,11);para(p[f[0]],font,10)}});
+var k=ordered(links(p['Plan ID']));if(k.length){y-=4;para('Resources',bold,11);k.forEach(function(x){para((x['Lesson Part']||'')+': '+x['Resource Name'],font,10)})}}
+function addFile(doc,key){var f=PD.files[key];if(PD.inc[key]===false||!f||!f.ok)return Promise.resolve(0);var keep=function(i){return !(PD.pages[key]&&PD.pages[key][i]===false)};
+if(f.img){return (/png/.test(f.type)?doc.embedPng(f.bytes):doc.embedJpg(f.bytes)).then(function(im){var W=612,H=792,s=Math.min((W-72)/im.width,(H-72)/im.height,1),pg=doc.addPage([W,H]);pg.drawImage(im,{x:(W-im.width*s)/2,y:(H-im.height*s)/2,width:im.width*s,height:im.height*s});return 1})}
+return PDFLib.PDFDocument.load(f.bytes,{ignoreEncryption:true}).then(function(src){var ix=src.getPageIndices().filter(keep);return doc.copyPages(src,ix).then(function(ps){ps.forEach(function(pg){doc.addPage(pg)});return ps.length})})}
+function makePdf(){return libs().then(function(){return PDFLib.PDFDocument.create()}).then(function(doc){return Promise.all([doc.embedFont(PDFLib.StandardFonts.Helvetica),doc.embedFont(PDFLib.StandardFonts.HelveticaBold)]).then(function(fs){var ch=Promise.resolve();
+dayPlans().filter(function(p){return PD.plans[p['Plan ID']]}).forEach(function(p){if(PD.withPlan)ch=ch.then(function(){planPages(doc,p,fs[0],fs[1])});ordered(links(p['Plan ID'])).forEach(function(x){ch=ch.then(function(){return addFile(doc,pkey(x))})})});
+PD.extra.forEach(function(x){ch=ch.then(function(){return addFile(doc,'X|'+x)})});
+return ch.then(function(){if(!doc.getPageCount())throw new Error('Nothing printable is ticked');return doc.save()}).then(function(by){if(PD.url)URL.revokeObjectURL(PD.url);PD.url=URL.createObjectURL(new Blob([by],{type:'application/pdf'}));var skip=pdRows().filter(function(r){var f=PD.files[r.key];return f&&f.ok===false}).length;PD.msg='Your PDF is ready: '+doc.getPageCount()+' pages.'+(skip?' '+skip+' item'+(skip===1?' was':'s were')+' not printable and left out.':'');draw()})})})}
+function PDCH(t,d){if(d.pd!=null){if(t.value&&+t.value.slice(0,4)<2000)return true;PD.date=t.value;PD.plans={};PD.msg='';PD.url='';draw();return true}if(d.pdplan!=null){PD.withPlan=t.checked;return true}if(d.pdp){PD.plans[d.pdp]=t.checked;draw();return true}if(d.pdf){PD.inc[d.pdf]=t.checked;return true}if(d.pg){var o=PD.pages[d.pg]=PD.pages[d.pg]||{};o[+d.i]=t.checked;t.closest('.th').classList.toggle('off',!t.checked);return true}return false}
+function ULINK(){return '<div class="bar" style="margin-top:10px"><input class="grow" id="ulname" placeholder="File name"><input class="grow" id="ullink" placeholder="Drive or Dropbox file link"><select id="ulpart">'+PARTS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select><button data-a="addLink">+ Add file</button></div>'}
+var PDA={pdPrint:function(){var f=$('pdfr');if(!f){f=document.createElement('iframe');f.id='pdfr';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f)}f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(x){window.open(PD.url,'_blank')}};f.src=PD.url},pdLoad:function(){loadAll().then(function(){PD.msg='Previews ready. Untick any files or pages you don’t want, then make one PDF.';draw()}).catch(fail)},
+pdMake:function(){loadAll().then(makePdf).catch(fail)},
+pdAdd:function(){var v=($('pdx').value||'').trim();if(!/^https?:/i.test(v))return;if(PD.extra.indexOf(v)<0)PD.extra.push(v);draw()},
+pdFromPlan:function(){var p=S.cur;saveNow();var d=p.Date||'';PD.date=d;PD.plans={};PD.msg=d?'':'This plan has no date yet. Pick a day, or set the plan’s week first.';PD.url='';S.cur=null;S.std=null;S.v='print';if(d)dayPlans().forEach(function(x){PD.plans[x['Plan ID']]=x['Plan ID']===p['Plan ID']});draw();scrollTo(0,0)},
+addLink:function(){var n=($('ulname').value||'').trim(),l=($('ullink').value||'').trim(),pt=$('ulpart').value;if(!/^https?:/i.test(l)){$('ullink').focus();return}var go=S.cur['Plan ID']?Promise.resolve():saveNow();go.then(function(){K.push({'Plan ID':S.cur['Plan ID'],'Resource ID':'U'+Date.now(),'Resource Name':n||l,Link:l,'Lesson Part':pt,Note:''});pushLinks();flow()})}};
+
+var A_={pstdRm:function(d){var fk=PF[d.t];S.cur[fk]=sp(S.cur[fk]).filter(function(x){return x!==d.c}).join('; ');dirty();pchips();sugg()},gaps:function(){S.gaps=!S.gaps;draw()},std:function(d){S.std=d.c;S.stdt=d.t||'';S.stdf='';draw();scrollTo(0,0)},stdf:function(d){S.stdf=d.c;draw()},stdBack:function(){S.std=null;draw()},go:function(d){S.cur=null;S.std=null;S.v=d.v;draw()},newPlan:function(){openPlan(blank({}))},open:function(d){openPlan(P.filter(function(p){return p['Plan ID']===d.id})[0])},back:function(){saveNow();S.cur=null;S.std=null;S.v='plans';draw()},arch:function(){S.arch=!S.arch;draw()},more:function(){S.n+=60;results()},clearCode:function(){S.f.code='';draw()},
+codeRes:function(d){S.std=null;S.f={q:'',band:'',sub:'',cat:'',src:'',skill:'',cost:'',code:d.c};S.v='res';S.n=60;draw()},
+fromCode:function(d){var k=S.mt==='Ohio'?'Ohio Standards':S.mt==='Extended'?'Extended Standards':'SEL Standards',o={'Grade Band':S.mb};o[k]=d.c;if(S.ms)o.Subject=S.ms;openPlan(blank(o))},
+pick:function(d){var r=L.filter(function(x){return x[I.id]===d.id})[0],ps=P.filter(function(p){return p.Status!=='Archived'});$('modal').style.display='flex';$('modal').innerHTML='<div><b>Add to a plan</b><div class="meta">'+e(r[I.n])+'</div><label>Lesson part</label><select id="pp" class="w100">'+PARTS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select><label>Plan</label>'+ps.map(function(p){return '<button class="w100" style="text-align:left;margin-bottom:4px" data-a="pick2" data-r="'+e(d.id)+'" data-id="'+e(p['Plan ID'])+'">'+e(p.Title||'Untitled plan')+'</button>'}).join('')+'<button class="pri w100" data-a="pick2" data-r="'+e(d.id)+'" data-id="">Start a new plan with this</button><div style="text-align:right;margin-top:8px"><button data-a="closeM">Cancel</button></div></div>'},
+closeM:function(){$('modal').style.display='none'},
+pick2:function(d){var r=L.filter(function(x){return x[I.id]===d.r})[0],part=$('pp').value;$('modal').style.display='none';if(d.id){var p=P.filter(function(x){return x['Plan ID']===d.id})[0];S.cur=p;addRes(p,r,part);pushLinks();draw()}else{var n=blank({Title:r[I.n],'Grade Band':sp((r[I.b]||'').replace(/,\s*/g,';'))[0]||'',Subject:sp(r[I.subj])[0]||''});S.cur=n;saveNow().then(function(){addRes(n,r,part);pushLinks();draw()})}},
+rm:function(d){var id=S.cur['Plan ID'];K=K.filter(function(k){return !(k['Plan ID']===id&&k['Resource ID']===d.id)});pushLinks();flow();sugg()},
+pull:function(){var p=S.cur,b=p['Grade Band'],M={'Ohio Standards':I.o,'Extended Standards':I.x,'SEL Standards':I.s};cl().forEach(function(k){var r=L.filter(function(x){return x[I.id]===k['Resource ID']})[0];if(!r)return;Object.keys(M).forEach(function(f){var a=sp(r[M[f]]);if(b&&f!=='SEL Standards')a=a.filter(function(c){return gb(c)===b});p[f]=uq(sp(p[f]).concat(a)).join('; ')})});dirty();draw()},
+archive:function(){S.cur.Status=S.cur.Status==='Archived'?'Planning':'Archived';saveNow();draw()},
+print:function(){var p=S.cur,h='<h1>'+e(p.Title||'Lesson plan')+'</h1><p>'+e([p.Subject,p['Grade Band'],p.Group,p.Date,p.Time].filter(Boolean).join(' · '))+'</p>',st=[['Ohio standards','Ohio Standards'],['Extended standards','Extended Standards'],['SEL standards','SEL Standards']];st.forEach(function(s){if(p[s[1]])h+='<p><b>'+s[0]+':</b> '+e(p[s[1]])+'</p>'});FLD.forEach(function(f){if(p[f[0]])h+='<h2>'+f[1]+'</h2><p>'+e(p[f[0]])+'</p>'});var k=cl();if(k.length){h+='<h2>Resources</h2>';PARTS.forEach(function(pt){k.filter(function(x){return x['Lesson Part']===pt}).forEach(function(x){h+='<p><b>'+pt+':</b> '+e(x['Resource Name'])+(x.Note?' – '+e(x.Note):'')+'<br>'+e(x.Link)+'</p>'})})}$('pr').innerHTML=h;window.print()}};
+for(var k_ in PDA)A_[k_]=PDA[k_];
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(t)A_[t.dataset.a](t.dataset)});
+document.addEventListener('input',function(ev){var t=ev.target,d=t.dataset;if(d.f!=null){if(d.f==='Group'&&t.value==='__new'){S.cur.Group='';S.newg=true;draw();return}S.cur[d.f]=t.value;dirty();if(d.f==='Grade Band'||d.f==='Subject')pchips()}else if(d.rf){S.f[d.rf]=t.value;S.n=60;if(d.rf==='band'||d.rf==='sub'||d.rf==='type'){S.f.code='';rstd()}results()}else if(d.pq!=null){S.pq=t.value;var v=t.selectionStart;draw();var i=document.querySelector('[data-pq]');i.focus();i.setSelectionRange(v,v)}else if(t.id==='sq'){S.sq=t.value;sugg()}else if(d.wc){var w=STD.filter(function(x){return x.Code===d.wc&&x.Type===d.wt})[0];if(w)w['Official Wording']=t.value;$('saved').textContent='Saving…';clearTimeout(window.wt);var tv=t.value;window.wt=setTimeout(function(){run('saveWording',d.wt,d.wc,tv).then(function(){$('saved').textContent='Saved'})},900)}else if(d.note){cl().forEach(function(k){if(k['Resource ID']===d.note)k.Note=t.value});$('saved').textContent='Saving…';clearTimeout(window.nt);window.nt=setTimeout(pushLinks,900)}});
+document.addEventListener('change',function(ev){var t=ev.target,d=t.dataset;if(PDCH(t,d))return;if(d.rcode!=null){S.f.code=t.value;S.n=60;results();return}if(d.share!=null){S.cur.Share=t.checked?'TRUE':'';dirty();return}if(d.pt!=null){S.pt=t.value;pchips();return}if(d.pstd!=null&&t.value){var fk=PF[S.pt||'Ohio'];S.cur[fk]=uq(sp(S.cur[fk]).concat([t.value])).join('; ');dirty();pchips();sugg();return}if(d.g!=null){S.g=t.value;draw()}else if(d.mb!=null){S.mb=t.value;draw()}else if(d.mt!=null){S.mt=t.value;draw()}else if(d.ms!=null){S.ms=t.value;draw()}else if(d.mv){cl().forEach(function(k){if(k['Resource ID']===d.mv)k['Lesson Part']=t.value});pushLinks();flow()}else if(d.addto&&t.value){var part=t.value,r=L.filter(function(x){return x[I.id]===d.addto})[0];var go=S.cur['Plan ID']?Promise.resolve():saveNow();go.then(function(){addRes(S.cur,r,part);pushLinks();flow();sugg()})}});
+Promise.all([run('getLibrary'),run('getPlans'),run('getStandards')]).then(function(x){L=JSON.parse(x[0]);var o=JSON.parse(x[1]);P=o.plans;K=o.links;STD=JSON.parse(x[2]);draw()});
+</script>
+<script type="text/plain" data-app>
+/* ===== v2 LOOK & VIEWS (Teacher Dash style) =====
+   Loaded after the main script: it replaces the view functions (nav, draw, board,
+   plan cards, standards map, resources) and adds the Dash and Calendar views.
+   Saving, plan editing, standards detail and Print day are unchanged. */
+S.v='home';S.cm='week';S.ca='';S.cmo='';S.mv='tiles';S.shelf=true;S.bulk=false;S.sel={};S.openM={};
+var EM={'English Language Arts':'📖','Math':'🔢','Science':'🔬','Social Studies':'🌎','Social-Emotional Learning':'💛','Life Skills':'🧺','Behavior':'⭐','Other':'📄'};
+var SC={Idea:'var(--sIdea)',Planning:'var(--sPlanning)',Ready:'var(--sReady)',Taught:'var(--sTaught)',Archived:'var(--sArchived)'};
+function sem(s){return EM[s]||'📝'}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function pd(s){return s&&/^\d{4}-\d\d-\d\d/.test(s)?new Date(s.slice(0,10)+'T12:00:00'):null}
+function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return iso(d)}
+var TODAY=iso(new Date());
+function thisWk(){var d=new Date(),w=d.getDay();if(w===0||w===6)d.setDate(d.getDate()+(w===6?2:1));return mon(d)}
+function act(){return P.filter(function(p){return p.Status!=='Archived'})}
+function stOf(p){return p.Status||'Idea'}
+function nice(s,o){var d=pd(s);return d?d.toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'}):''}
+function dpill(p){if(!p.Date)return '';var c=p.Date.slice(0,10)===TODAY?' today':(p.Date<TODAY&&p.Status!=='Taught'?' past':'');return '<span class="pill'+c+'">'+e(nice(p.Date))+'</span>'}
+function flash(t){var s=$('saved');if(s)s.textContent=t}
+function savep(p){return run('savePlan',p).then(function(id){if(id)p['Plan ID']=id})}
+function saveMany(list){var ch=Promise.resolve(),i=0;list.forEach(function(p){ch=ch.then(function(){i++;flash('Saving '+i+' of '+list.length+'…');return savep(p)})});return ch.then(function(){flash('Saved')})}
+function byId(id){return P.filter(function(p){return p['Plan ID']===id})[0]}
+function bysort(a,b){return (a.Date||'9999').localeCompare(b.Date||'9999')}
+function mkey(p){return p.Date?p.Date.slice(0,7):'~'}
+function mlabel(k){return k==='~'||k==='Not set'?'No date':new Date(k+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+function isEmptyPlan(p){return !p.Title&&!links(p['Plan ID']).length&&!p['Ohio Standards']&&!p['Extended Standards']&&!p['SEL Standards']&&!p.Objective}
+
+var VIEWS=[['home','🏠 Dash'],['plans','🗂️ Plans'],['cal','📅 Calendar'],['map','🧭 Standards'],['res','📚 Resources'],['print','🖨️ Print day']];
+function nav(){$('nav').innerHTML=VIEWS.map(function(x){return '<button data-a="go" data-v="'+x[0]+'" class="'+(S.v===x[0]&&!S.cur&&!S.std?'on':'')+'">'+x[1]+'</button>'}).join('')}
+var PDONE=false;function applyP(){if(PDONE||!window.__P||!P.length)return;PDONE=true;var q=window.__P;if(/^(home|plans|cal|map|res|print)$/.test(q.v||''))S.v=q.v;if(q.open){var p=byId(q.open);if(p){S.cur=p;S.sq=''}}}
+function draw(){applyP();nav();var A=$('app');if(S.cur)return drawPlan(A);if(S.std)return drawStd(A);if(S.v==='home')return drawHome(A);if(S.v==='cal')return drawCal(A);if(S.v==='print')return drawPrint(A);if(S.v==='plans')return drawBoard(A);if(S.v==='res')return drawRes(A);drawMap(A)}
+
+/* ---------- plan cards ---------- */
+function card(p,opt){opt=opt||{};var id=p['Plan ID'],k=links(id),st=stOf(p),i=ST.indexOf(st),c=sp(p['Ohio Standards']).concat(sp(p['Extended Standards'])).slice(0,3),s=sp(p['SEL Standards']).slice(0,2);
+var h='<div class="plan'+(p.Title?'':' untitled')+'" draggable="true" data-pid="'+e(id)+'" data-st="'+e(st)+'" data-a="open" data-id="'+e(id)+'">'+(S.bulk&&S.v==='plans'?'<input type="checkbox" class="bk" data-bk="'+e(id)+'" aria-label="Select"'+(S.sel[id]?' checked':'')+'>':'')+'<b>'+sem(p.Subject)+' '+e(p.Title||'Untitled plan')+'</b><div class="meta">'+dpill(p)+' '+e([p['Grade Band'],p.Group,p.Time].filter(Boolean).join(' · '))+'</div>';
+if(opt.mini)return h+'</div>';
+h+='<div>'+c.map(function(x){return '<span class="chip">'+e(x)+'</span>'}).join('')+s.map(function(x){return '<span class="chip sel">'+e(x)+'</span>'}).join('')+'</div><div class="meta" style="margin-top:3px">📎 '+k.length+' resource'+(k.length===1?'':'s')+'</div>';
+if(!opt.nomv&&i>=0)h+='<div class="mv">'+(i>0?'<button data-a="mv" data-id="'+e(id)+'" data-d="-1" title="Move back to '+ST[i-1]+'">◀ '+ST[i-1]+'</button>':'')+(i<ST.length-1?'<button data-a="mv" data-id="'+e(id)+'" data-d="1" title="Move to '+ST[i+1]+'">'+ST[i+1]+' ▶</button>':'')+'</div>';
+return h+'</div>'}
+
+/* ---------- Plans board ---------- */
+function colBody(c){c=c.slice().sort(bysort);if(!c.length)return '<div class="empty">Drop plans here</div>';if(c.length<=8)return c.map(function(p){return card(p)}).join('');
+var ks=uq(c.map(mkey)),cur=TODAY.slice(0,7),nx=addD(TODAY,45).slice(0,7);
+return ks.map(function(k){var r=c.filter(function(p){return mkey(p)===k}),open=S.openM[k]!=null?S.openM[k]:(k==='~'||(k>=cur&&k<=nx));return '<details data-mk="'+k+'"'+(open?' open':'')+'><summary>'+e(mlabel(k))+' ('+r.length+')</summary>'+r.map(function(p){return card(p)}).join('')+'</details>'}).join('')}
+function drawBoard(A){var g=S.g==='Group'?'Unit':S.g,q=S.pq.toLowerCase(),isS=g==='Status';
+var list=P.filter(function(p){return (S.arch||p.Status!=='Archived')&&(!q||JSON.stringify(p).toLowerCase().indexOf(q)>=0)});
+var key=function(p){return g==='Month'?mkey(p):g==='Unit'?(p.Group||'No unit'):(p[g]||'Not set')};
+var groups=isS?ST.concat(S.arch?['Archived']:[]):uq(list.map(key)).sort();window.SHOWN=list.map(function(p){return p['Plan ID']});
+var h='<div class="bar"><input class="grow" data-pq placeholder="🔍 Search your plans" value="'+e(S.pq)+'"><label style="margin:0">Group by</label><select data-g>'+['Status','Month','Subject','Grade Band','Unit'].map(function(x){return '<option'+(x===g?' selected':'')+'>'+x+'</option>'}).join('')+'</select><button data-a="arch">'+(S.arch?'Hide':'Show')+' archived</button><button data-a="bulk" class="'+(S.bulk?'on':'')+'">☑ Select several</button></div>';
+if(S.bulk){var n=Object.keys(S.sel).filter(function(k){return S.sel[k]}).length;h+='<div class="bar bulkbar"><b>'+n+' selected</b><span>Move to:</span>'+ST.concat(['Archived']).map(function(s){return '<button data-a="bulkMv" data-s="'+s+'"'+(n?'':' disabled')+'>'+s+'</button>'}).join('')+'<button class="link" data-a="bulkAll">select all shown</button><button class="link" data-a="bulkNone">clear</button></div>'}
+if(!P.length)h+='<div class="sec"><h2>No plans yet</h2><p>Start with <b>+ New plan</b>, or start one from a standard or a resource.</p></div>';
+else if(isS)h+='<p class="meta" style="margin:-6px 0 12px">Drag a plan to another column, or tap ◀ ▶ on the card. Long columns are split by month.</p>';
+h+='<div class="cols">'+groups.map(function(gr){var c=list.filter(function(p){return isS?stOf(p)===gr:key(p)===gr});return '<div class="col'+(isS?'':' nostat')+'"'+(isS?' data-drop="'+gr+'"':'')+'><h3><span>'+e(g==='Month'?mlabel(gr):gr)+'</span><span>'+c.length+'</span></h3>'+(isS?colBody(c):c.sort(bysort).map(function(p){return card(p)}).join(''))+'</div>'}).join('')+'</div>';A.innerHTML=h}
+
+/* ---------- Dash ---------- */
+function drawHome(A){var a=act(),cn=function(s){return a.filter(function(p){return stOf(p)===s}).length},wk=thisWk(),days=[0,1,2,3,4].map(function(i){return addD(wk,i)});
+var unt=a.filter(function(p){return !p.Title}),empty=unt.filter(isEmptyPlan),past=a.filter(function(p){return p.Date&&p.Date.slice(0,10)<TODAY&&stOf(p)!=='Taught'}).sort(bysort),nores=a.filter(function(p){return p.Title&&!links(p['Plan ID']).length}).sort(bysort),
+soon=a.filter(function(p){return p.Date&&p.Date>=TODAY&&p.Date<=addD(TODAY,21)}).sort(bysort);
+var ix=idx(),sa=STD.filter(function(r){return r.Type==='Ohio'&&r.Band===S.mb}),sh=sa.filter(function(r){return cnt(r,ix).n}).length,pct=sa.length?Math.round(sh/sa.length*100):0;
+function stat(em,n,l,a,v){return '<button class="stat" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="em">'+em+'</span><span class="n">'+n+'</span><span class="l">'+l+'</span></button>'}
+var h='<div class="stats">'+stat('📝',a.length,'Active plans','go','plans')+stat('💡',cn('Idea'),'Ideas','go','plans')+stat('✏️',cn('Planning'),'Planning','go','plans')+stat('✅',cn('Ready'),'Ready to teach','go','plans')+stat('🎉',cn('Taught'),'Taught','go','plans')+stat('🧭',pct+'%',S.mb+' Ohio standards with resources','go','map')+'</div>';
+h+='<div class="dash"><div>';
+h+='<div class="sec"><div class="bar" style="margin-bottom:8px"><h2 style="margin:0">📅 This week</h2><span class="grow"></span><button class="link" data-a="calWeek" data-d="'+wk+'">Open in Calendar →</button></div><div class="wk">'+days.map(function(d){var ps=a.filter(function(p){return p.Date&&p.Date.slice(0,10)===d});return '<div class="d'+(d===TODAY?' today':'')+'"><h4>'+e(nice(d,{weekday:'short',day:'numeric'}))+'</h4>'+ps.map(function(p){return '<button class="mini" style="border-left-color:'+SC[stOf(p)]+'" data-a="open" data-id="'+e(p['Plan ID'])+'">'+sem(p.Subject)+' '+e(p.Title||'Untitled')+'</button>'}).join('')+'<button class="link" style="font-size:12px" data-a="newOn" data-d="'+d+'">+ plan</button></div>'}).join('')+'</div></div>';
+h+='<div class="sec"><h2>⏭️ Coming up (next 3 weeks)</h2>'+(soon.length?soon.map(function(p){return '<div class="row">'+dpill(p)+'<span class="t">'+sem(p.Subject)+' '+e(p.Title||'Untitled plan')+'</span><span class="pill" style="background:'+SC[stOf(p)]+'">'+e(stOf(p))+'</span><button data-a="open" data-id="'+e(p['Plan ID'])+'">Open</button></div>'}).join(''):'<div class="empty">Nothing dated in the next 3 weeks.</div>')+'</div>';
+var subs=uq(a.map(function(p){return p.Subject||'Not set'})).sort(function(x,y){return a.filter(function(p){return (p.Subject||'Not set')===y}).length-a.filter(function(p){return (p.Subject||'Not set')===x}).length}),mx=Math.max.apply(null,[1].concat(subs.map(function(s){return a.filter(function(p){return (p.Subject||'Not set')===s}).length})));
+h+='<div class="sec"><h2>📊 Plans by subject</h2><div class="bars">'+subs.map(function(s){var n=a.filter(function(p){return (p.Subject||'Not set')===s}).length;return '<div class="b"><span>'+sem(s)+' '+e(s)+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.round(n/mx*100)+'%"></span></span><span>'+n+'</span></div>'}).join('')+'</div></div>';
+h+='</div><div>';
+h+='<div class="sec"><h2>🧹 Needs attention</h2>';
+h+='<label>Date has passed, not marked Taught ('+past.length+')</label>'+(past.length?past.slice(0,6).map(function(p){return '<div class="row">'+dpill(p)+'<span class="t">'+e(p.Title||'Untitled plan')+'</span><button data-a="setSt" data-id="'+e(p['Plan ID'])+'" data-s="Taught">✓ Taught</button><button data-a="setSt" data-id="'+e(p['Plan ID'])+'" data-s="Archived">Archive</button></div>'}).join('')+(past.length>6?'<div class="meta">…and '+(past.length-6)+' more</div>':'')+'<div class="bar" style="margin:8px 0 0"><button data-a="allPast" data-s="Taught">Mark all '+past.length+' Taught</button><button data-a="allPast" data-s="Archived">Archive all '+past.length+'</button></div>':'<div class="empty">All caught up 🎉</div>');
+h+='<label>No title yet ('+unt.length+')</label>'+(unt.length?unt.slice(0,6).map(function(p){return '<div class="row"><span class="t">'+sem(p.Subject)+' '+e([p.Subject,p['Grade Band']].filter(Boolean).join(' · ')||'Blank plan')+' <span class="meta">'+e(p['Plan ID'])+'</span></span><button data-a="open" data-id="'+e(p['Plan ID'])+'">Name it</button></div>'}).join('')+(empty.length?'<div class="bar" style="margin:8px 0 0"><button data-a="archEmpty">Archive the '+empty.length+' completely blank plan'+(empty.length===1?'':'s')+'</button></div>':''):'<div class="empty">Every plan has a title.</div>');
+h+='<label>No resources attached ('+nores.length+')</label>'+(nores.length?nores.slice(0,5).map(function(p){return '<div class="row">'+dpill(p)+'<span class="t">'+e(p.Title)+'</span><button data-a="open" data-id="'+e(p['Plan ID'])+'">Add some</button></div>'}).join('')+(nores.length>5?'<div class="meta">…and '+(nores.length-5)+' more</div>':''):'<div class="empty">Every titled plan has resources.</div>');
+h+='</div><div class="sec"><h2>⚡ Jump to</h2><div class="tiles">'+[['newPlan','','➕','New plan','blank plan'],['go','plans','🗂️','Plans board','drag between stages'],['calWeek',wk,'📅','Calendar','week & month'],['goGaps','','🕳️','Standards gaps','no resources yet'],['go','res','📚','Resources',L.length.toLocaleString()+' on shelves'],['go','print','🖨️','Print day','one PDF per day']].map(function(t){return '<button class="tile" data-a="'+t[0]+'"'+(t[0]==='go'?' data-v="'+t[1]+'"':t[0]==='calWeek'?' data-d="'+t[1]+'"':'')+'><span class="em">'+t[2]+'</span>'+t[3]+'<small>'+t[4]+'</small></button>'}).join('')+'</div></div>';
+h+='</div></div>';A.innerHTML=h}
+
+/* ---------- Calendar ---------- */
+function drawCal(A){if(!S.ca)S.ca=thisWk();if(!S.cmo)S.cmo=TODAY.slice(0,7);var a=act(),week=S.cm==='week',ttl;
+if(week){var d0=S.ca,ds=[0,1,2,3,4].map(function(i){return addD(d0,i)}),we=[5,6].map(function(i){return addD(d0,i)}),hasWe=a.some(function(p){return p.Date&&we.indexOf(p.Date.slice(0,10))>=0});if(hasWe)ds=ds.concat(we);ttl='Week of '+nice(d0,{month:'long',day:'numeric',year:'numeric'})}
+else ttl=mlabel(S.cmo);
+var h='<div class="bar"><div class="seg"><button data-a="cm" data-m="week" class="'+(week?'on':'')+'">Week</button><button data-a="cm" data-m="month" class="'+(week?'':'on')+'">Month</button></div><button data-a="cnav" data-n="-1" aria-label="Previous">◀</button><button data-a="cnav" data-n="0">Today</button><button data-a="cnav" data-n="1" aria-label="Next">▶</button><h2 style="font-size:22px">'+e(ttl)+'</h2><span class="grow"></span><div class="legend">'+ST.map(function(s){return '<span><i style="background:'+SC[s]+'"></i>'+s+'</span>'}).join('')+'</div></div>';
+var un=a.filter(function(p){return !p.Date});
+var tray='<div class="tray" data-day=""><h3>📥 No date yet ('+un.length+')</h3><p class="meta">Drag a plan onto a day to schedule it. Drag one back here to clear its date.</p>'+un.map(function(p){return card(p,{nomv:1})}).join('')+'</div>';
+if(week){h+='<div class="cal"><div class="days'+(ds.length>5?' w7':'')+'">'+ds.map(function(d){var ps=a.filter(function(p){return p.Date&&p.Date.slice(0,10)===d});return '<div class="day'+(d===TODAY?' today':'')+'" data-day="'+d+'"><h3>'+e(nice(d,{weekday:'long'}))+'<small>'+e(nice(d,{month:'short',day:'numeric'}))+'</small></h3>'+ps.map(function(p){return card(p,{nomv:1})}).join('')+'<button class="link" data-a="newOn" data-d="'+d+'">+ plan this day</button></div>'}).join('')+'</div>'+tray+'</div>'}
+else{var f=pd(S.cmo+'-01'),st=mon(f),cells=[],d=st;while(cells.length<42){cells.push(d);d=addD(d,1);if(cells.length%7===0&&d.slice(0,7)>S.cmo)break}
+h+='<div class="cal"><div><div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){return '<div class="hd">'+x+'</div>'}).join('')+cells.map(function(d){var ps=a.filter(function(p){return p.Date&&p.Date.slice(0,10)===d});return '<div class="mday'+(d.slice(0,7)!==S.cmo?' out':'')+(d===TODAY?' today':'')+'" data-day="'+d+'" data-a="calWeek" data-d="'+mon(pd(d))+'"><span class="dn">'+(+d.slice(8))+'</span>'+ps.map(function(p){return '<button class="mp" draggable="true" data-pid="'+e(p['Plan ID'])+'" style="background:'+SC[stOf(p)]+'" data-a="open" data-id="'+e(p['Plan ID'])+'" title="'+e(p.Title||'Untitled plan')+'">'+sem(p.Subject)+' '+e(p.Title||'Untitled')+'</button>'}).join('')+'</div>'}).join('')+'</div><p class="meta">Tap a day to open its week. Drag plans between days.</p></div>'+tray+'</div>'}
+A.innerHTML=h}
+
+/* ---------- Standards map (tiles) ---------- */
+var SN={RF:'Reading Foundations',RL:'Reading Literature',RI:'Reading Informational Text',W:'Writing',SL:'Speaking & Listening',L:'Language',CC:'Counting & Cardinality',OA:'Operations & Algebraic Thinking',NBT:'Number & Operations in Base Ten',NF:'Fractions',MD:'Measurement & Data',G:'Geometry',RP:'Ratios & Proportions',NS:'The Number System',EE:'Expressions & Equations',F:'Functions',SP:'Statistics & Probability',A:'Algebra',N:'Number & Quantity',ESS:'Earth & Space Science',LS:'Life Science',PS:'Physical Science',ECON:'Economics',GVT:'Government',GEO:'Geography',HIST:'History',SS:'Social Studies'};
+var SELN={A:'A · Self-Awareness',B:'B · Self-Management',C:'C · Social Awareness',D:'D · Relationship Skills',E:'E · Responsible Decision-Making'};
+function strand(r){if(r.Type==='SEL')return SELN[String(r.Code).charAt(0)]||'SEL';var p=String(r.Code).split('.');p.pop();p=p.filter(function(x){return !/^(K|\d{1,2}|HS)$/i.test(x)});var k=p[0]||'';return k?(SN[k]?SN[k]+' ('+k+')':k):(r.Subject||'Other')}
+function heat(n){return n>=50?'h3':n>=10?'h2':n>0?'h1':'h0'}
+function drawMap(A){var ix=idx(),pc=PF[S.mt],all=STD.filter(function(r){return r.Type===S.mt&&(r.Band===S.mb||r.Band==='All')&&(!S.ms||r.Subject===S.ms)&&(r.Type!=='SEL'||String(r.Code).indexOf('.')>0)}),have=all.filter(function(r){return cnt(r,ix).n}).length,sub=uq(STD.filter(function(r){return r.Type===S.mt}).map(function(r){return r.Subject})).sort(),pct=all.length?Math.round(have/all.length*100):0;
+var h='<div class="bar"><div class="seg"><button data-a="mvw" data-m="tiles" class="'+(S.mv==='tiles'?'on':'')+'">▦ Tiles</button><button data-a="mvw" data-m="table" class="'+(S.mv==='table'?'on':'')+'">☰ Table</button></div><select data-mb>'+['K-2','3-5','6-8','9-12'].map(function(x){return '<option'+(x===S.mb?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select data-mt>'+['Ohio','Extended','SEL'].map(function(x){return '<option'+(x===S.mt?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select data-ms><option value="">All subjects</option>'+sub.map(function(x){return '<option'+(x===S.ms?' selected':'')+'>'+e(x)+'</option>'}).join('')+'</select><button data-a="gaps" class="'+(S.gaps?'on':'')+'">🕳️ Only gaps</button></div>';
+h+='<div class="sec" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div><div style="font:700 34px/1 Fredoka,sans-serif">'+pct+'%</div><div class="meta">'+have+' of '+all.length+' '+e(S.mb+' '+S.mt)+' standards have resources</div></div><span class="cov" style="max-width:none;height:20px"><i style="width:'+pct+'%"></i></span><div class="legend"><span><i class="h0"></i>none</span><span><i class="h1"></i>1–9</span><span><i class="h2"></i>10–49</span><span><i class="h3"></i>50+</span><span>📝 = plans</span></div></div>';
+if(S.mv==='table'){var rows=S.gaps?all.filter(function(r){return !cnt(r,ix).n}):all;h+='<table><thead><tr><th>Standard</th><th>Subject / skill</th><th class="num">Resources</th><th class="num">Plans</th><th></th></tr></thead><tbody>'+rows.map(function(r){var c=r.Code,o=cnt(r,ix),sk=Object.keys(o.sk).sort(function(a,b){return o.sk[b]-o.sk[a]}).slice(0,2).join(', '),pl=P.filter(function(p){return p.Status!=='Archived'&&sp(p[pc]).indexOf(c)>=0}).length;return '<tr><td><button class="link" data-a="std" data-c="'+e(c)+'" data-t="'+e(r.Type)+'"><b>'+e(c)+'</b></button></td><td>'+e(sk||r.Subject)+'</td><td class="num">'+(o.n?'<button class="link" data-a="codeRes" data-c="'+e(c)+'">'+o.n+'</button>':'<span class="chip sel">0</span>')+'</td><td class="num">'+pl+'</td><td><button data-a="fromCode" data-c="'+e(c)+'">Start plan</button></td></tr>'}).join('')+'</tbody></table>';A.innerHTML=h;return}
+var gs=uq(all.map(strand));
+h+=gs.map(function(g){var rs=all.filter(function(r){return strand(r)===g}),hv=rs.filter(function(r){return cnt(r,ix).n}).length,show=S.gaps?rs.filter(function(r){return !cnt(r,ix).n}):rs;if(!show.length)return '';
+rs.sort(function(a,b){return String(a.Code).localeCompare(String(b.Code),undefined,{numeric:true})});show.sort(function(a,b){return String(a.Code).localeCompare(String(b.Code),undefined,{numeric:true})});
+return '<div class="strand sec"><div class="sh"><h3>'+e(g)+'</h3><span class="meta">'+hv+' / '+rs.length+' covered</span><span class="cov"><i style="width:'+Math.round(hv/rs.length*100)+'%"></i></span></div><div class="stiles">'+show.map(function(r){var o=cnt(r,ix),k=Object.keys(o.sk).sort(function(a,b){return o.sk[b]-o.sk[a]})[0]||'',pl=P.filter(function(p){return p.Status!=='Archived'&&sp(p[pc]).indexOf(r.Code)>=0}).length;return '<button class="stile '+heat(o.n)+'" data-a="std" data-c="'+e(r.Code)+'" data-t="'+e(r.Type)+'" title="'+e(r['Official Wording']||k||r.Subject)+'"><b>'+e(r.Code)+'</b><small>'+e(r['Official Wording']||k||'No resources yet')+'</small><span class="ct"><span>'+o.n+' res</span><span>'+(pl?'📝'+pl:'')+'</span></span></button>'}).join('')+'</div></div>'}).join('')||'<div class="sec empty">No standards match.</div>';
+A.innerHTML=h}
+
+/* ---------- Resources (shelves) ---------- */
+var CATI={'Math':['🔢','#e8f0fb'],'SEL & Social Skills':['💛','#fdf6d8'],'Phonics & Early Literacy':['🔤','#fbf0e3'],'Reading':['📖','#fbf0e3'],'Special Education Supports':['🧩','#eef0f8'],'Science':['🔬','#e7f5ee'],'Behavior & ABA':['⭐','#fdf2e0'],'Classroom Routines & Tools':['🗓️','#eef0f2'],'Life Skills & Vocational':['🧺','#eef3e6'],'Grammar & Language':['✏️','#fbf0e3'],'Fine Motor & Early Learning':['✋','#f1edf8'],'Vocabulary & Spelling':['🔡','#fbf0e3'],'Speech & Language':['💬','#eaf2f6'],'Writing':['✍️','#fbf0e3'],'Holidays & Seasonal':['🎉','#fbeef0'],'Social Studies':['🌎','#e9f3f8'],'Art & Coloring':['🎨','#f8ecf3'],'Puzzles & Enrichment':['🧠','#f1edf8'],'Tech & Digital Tools':['💻','#eef0f2'],'Websites':['🌐','#eef0f2'],'Core Academics':['🏫','#eef0f2'],'Books & Audiobooks':['📚','#fbf0e3']};window.CATI=CATI;
+var CEM=[[/art|music|craft|color/i,'🎨'],[/math|number/i,'🔢'],[/read|phonic|ela|literacy|writ|language|book/i,'📖'],[/science/i,'🔬'],[/\bsel\b|emotion|social.?(emo|skill)|behavior|calm/i,'💛'],[/social|history|holiday|season|culture/i,'🌎'],[/life|daily|vocation/i,'🧺'],[/game|activit/i,'🎲'],[/visual|schedule/i,'🗓️'],[/assess|data|iep/i,'📋']];
+function cem(c){if(CATI[c])return CATI[c][0];for(var i=0;i<CEM.length;i++)if(CEM[i][0].test(c))return CEM[i][1];return '📁'}
+function active(){var f=S.f;return !!(f.q||f.band||f.sub||f.cat||f.src||f.skill||f.cost||f.code||f.type)}
+function drawRes(A){var src=uq(L.map(function(r){return r[I.src]})).sort(),cat=uq(L.map(function(r){return r[I.cat]})).sort(),sub=uq([].concat.apply([],L.map(function(r){return sp(r[I.subj])}))).sort(),sk=uq([].concat.apply([],L.map(function(r){return sp(r[I.sk])}))).sort();
+A.innerHTML='<div class="sec"><div class="bar" style="margin:0 0 8px"><input class="grow" data-rf="q" placeholder="🔍 Search name, description, skill or standard" value="'+e(S.f.q)+'"><div class="seg"><button data-a="rmode" data-m="1" class="'+(S.shelf?'on':'')+'">📚 Shelves</button><button data-a="rmode" data-m="0" class="'+(S.shelf?'':'on')+'">▦ Grid</button></div></div><div class="bar" style="margin:0">'+opts('All grade bands','band',['K-2','3-5','6-8','9-12'])+opts('Ohio, Extended or SEL','type',['Ohio','Extended','SEL'])+'<select id="rstd" data-rcode style="max-width:320px"></select>'+opts('All subjects','sub',sub)+opts('All categories','cat',cat)+opts('All skills','skill',sk)+opts('All sources','src',src)+opts('Any cost','cost',['Free','Paid','Membership'])+(active()?'<button class="link" data-a="clearF">Clear all filters</button>':'')+'</div></div>'+(S.f.code?'<div class="bar"><span class="chip">Standard '+e(S.f.code)+'</span><button class="link" data-a="clearCode">clear</button></div>':'')+'<div class="browse">'+sub.slice(0,14).map(function(s){return '<button data-a="bsub" data-s="'+e(s)+'" class="'+(S.f.sub===s?'on':'')+'">'+sem(s)+' '+e(s)+'</button>'}).join('')+'</div><div class="meta" id="count"></div><div id="results" style="margin-top:8px"></div><div style="text-align:center;margin:12px"><button id="more" data-a="more">Show more</button></div>';rstd();results()}
+function results(){var R=$('results');if(!R)return;
+if(S.shelf&&!active()){var cats=uq(L.map(function(r){return r[I.cat]||'Other'})),by={};L.forEach(function(r){var c=r[I.cat]||'Other';(by[c]=by[c]||[]).push(r)});cats.sort(function(a,b){return by[b].length-by[a].length});
+$('count').textContent=L.length.toLocaleString()+' resources on '+cats.length+' shelves. Scroll a shelf sideways, or open one to see everything on it.';$('more').hidden=true;R.className='';
+R.innerHTML=cats.map(function(c){return '<div class="shelf"><div class="sh"><h3>'+cem(c)+' '+e(c)+'</h3><span class="meta">'+by[c].length.toLocaleString()+'</span><span class="grow"></span><button class="link" data-a="shelf" data-c="'+e(c)+'">See all →</button></div><div class="rowx">'+by[c].slice(0,12).map(function(r){return rcard(r)}).join('')+'</div></div>'}).join('');return}
+var m=match();R.className='grid';$('count').textContent=m.length.toLocaleString()+' resources';R.innerHTML=m.slice(0,S.n).map(function(r){return rcard(r)}).join('')||'<div class="empty">No resources match. Try clearing a filter.</div>';$('more').hidden=m.length<=S.n}
+
+/* ---------- plan editor: real date picker instead of week list ---------- */
+function weekSel(p){return '<div><label>Date</label><input type="date" class="w100" data-f="Date" value="'+e((p.Date||'').slice(0,10))+'"></div>'}
+
+/* ---------- actions ---------- */
+var A2={
+mv:function(d){var p=byId(d.id);if(!p)return;var i=ST.indexOf(stOf(p))+(+d.d);if(i<0||i>=ST.length)return;p.Status=ST[i];draw();flash('Saving…');savep(p).then(function(){flash('Saved')})},
+setSt:function(d){var p=byId(d.id);if(!p)return;p.Status=d.s;draw();flash('Saving…');savep(p).then(function(){flash('Saved')})},
+allPast:function(d){var l=act().filter(function(p){return p.Date&&p.Date.slice(0,10)<TODAY&&stOf(p)!=='Taught'});l.forEach(function(p){p.Status=d.s});draw();saveMany(l)},
+archEmpty:function(){var l=act().filter(isEmptyPlan);l.forEach(function(p){p.Status='Archived'});draw();saveMany(l).then(function(){flash('Archived '+l.length+' blank plan'+(l.length===1?'':'s')+' (Plans → Show archived to bring back)')})},
+bulk:function(){S.bulk=!S.bulk;S.sel={};draw()},
+bulkAll:function(){(window.SHOWN||[]).forEach(function(id){S.sel[id]=true});draw()},
+bulkNone:function(){S.sel={};draw()},
+bulkMv:function(d){var l=P.filter(function(p){return S.sel[p['Plan ID']]});l.forEach(function(p){p.Status=d.s});S.sel={};draw();saveMany(l)},
+cm:function(d){S.cm=d.m;if(d.m==='month')S.cmo=S.ca.slice(0,7);draw()},
+cnav:function(d){var n=+d.n;if(S.cm==='week')S.ca=n?addD(S.ca,7*n):thisWk();else{if(!n)S.cmo=TODAY.slice(0,7);else{var x=pd(S.cmo+'-15');x.setMonth(x.getMonth()+n);S.cmo=iso(x).slice(0,7)}}draw()},
+calWeek:function(d){S.cur=null;S.std=null;S.v='cal';S.cm='week';S.ca=d.d||thisWk();draw();scrollTo(0,0)},
+newOn:function(d){openPlan(blank({Date:d.d}))},
+goGaps:function(){S.cur=null;S.std=null;S.v='map';S.gaps=true;draw()},
+mvw:function(d){S.mv=d.m;draw()},
+rmode:function(d){S.shelf=d.m==='1';S.n=60;draw()},
+shelf:function(d){S.f.cat=d.c;S.n=60;draw();scrollTo(0,0)},
+bsub:function(d){S.f.sub=S.f.sub===d.s?'':d.s;S.f.code='';S.n=60;draw()},
+clearF:function(){S.f={q:'',band:'',sub:'',cat:'',src:'',skill:'',cost:'',code:''};S.n=60;draw()}};
+for(var k2 in A2)A_[k2]=A2[k2];
+
+/* checkboxes on cards should not open the plan */
+document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('.bk'))ev.stopPropagation()},true);
+document.addEventListener('change',function(ev){var t=ev.target;if(t.dataset&&t.dataset.bk!=null){S.sel[t.dataset.bk]=t.checked;var b=document.querySelector('.bulkbar b');if(b)b.textContent=Object.keys(S.sel).filter(function(k){return S.sel[k]}).length+' selected';document.querySelectorAll('[data-a=bulkMv]').forEach(function(x){x.disabled=!document.querySelector('.bk:checked')})}});
+document.addEventListener('toggle',function(ev){var t=ev.target;if(t.dataset&&t.dataset.mk)S.openM[t.dataset.mk]=t.open},true);
+
+/* drag and drop: board columns (status) and calendar days (date) */
+var DRAG=null;
+function dz(t){return t&&t.closest?t.closest('[data-drop],[data-day]'):null}
+document.addEventListener('dragstart',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pid]');if(!t)return;DRAG=t.dataset.pid;t.classList.add('dragging');try{ev.dataTransfer.setData('text/plain',DRAG);ev.dataTransfer.effectAllowed='move'}catch(x){}});
+document.addEventListener('dragend',function(){DRAG=null;document.querySelectorAll('.dragging,.over').forEach(function(x){x.classList.remove('dragging');x.classList.remove('over')})});
+document.addEventListener('dragover',function(ev){var z=dz(ev.target);if(!z||!DRAG)return;ev.preventDefault();document.querySelectorAll('.over').forEach(function(x){if(x!==z)x.classList.remove('over')});z.classList.add('over')});
+document.addEventListener('drop',function(ev){var z=dz(ev.target);if(!z||!DRAG)return;ev.preventDefault();var p=byId(DRAG);DRAG=null;if(!p)return;
+if(z.dataset.drop!=null){if(stOf(p)===z.dataset.drop)return draw();p.Status=z.dataset.drop}else{if((p.Date||'')===z.dataset.day)return draw();p.Date=z.dataset.day}
+draw();flash('Saving…');savep(p).then(function(){flash('Saved')})});
+
+/* ---------- ✂️ Adapt: send a PDF or picture to Adapt Studio ---------- */
+var ADAPT_URL=(((window.__CFG||{})['Adapt Studio link'])||'').trim();function adOrigin(){try{return new URL(ADAPT_URL).origin}catch(x){return '*'}}
+function canAdapt(u){return /drive\.google|docs\.google|dropbox\.com|\.pdf(\?|$)|\.(png|jpe?g)(\?|$)/i.test(u||'')}
+function adaptBtn(l,n){return canAdapt(l)?'<button class="adb" data-a="adapt" data-l="'+e(l)+'" data-n="'+e(n||'')+'" title="Open this file in Adapt Studio to pull out words or snip pictures">✂️ Adapt</button>':''}
+var AD=null;
+function adSend(){if(!AD||!AD.ready||!AD.res)return;var r=AD.res,m=r.ok?{type:'adapt-pdf',name:AD.n,mime:r.type,b64:r.b64,link:AD.l,from:'Lesson Plan Library'}:{type:'adapt-pdf-error',name:AD.n,why:r.why||'Not a PDF or picture',link:AD.l};try{AD.w.postMessage(m,adOrigin())}catch(x){}flash(r.ok?'Sent to Adapt Studio ✓':'Adapt Studio: '+(r.why||'could not send'));AD=null}
+window.addEventListener('message',function(ev){if(AD&&ev.source===AD.w&&ev.data&&ev.data.type==='adapt-ready'){AD.ready=true;adSend()}});
+A_.adapt=function(d){if(!/^https:\/\//.test(ADAPT_URL)){flash('Add your Adapt Studio link in the Settings tab of your sheet first, then reload this page');return}var w=window.open(ADAPT_URL+'#pdf-in','_blank');if(!w){flash('Allow pop-ups for this page, then try ✂️ Adapt again');return}AD={w:w,l:d.l,n:d.n,ready:false,res:null};flash('Getting the file for Adapt Studio…');run('fileForPrint',d.l).then(function(r){if(!AD)return;AD.res=r||{ok:false,why:'No reply'};adSend()})};
+function rcard(r,inPlan){var c=sp(r[I.o]).concat(sp(r[I.x])).slice(0,3),s=sp(r[I.s]).slice(0,2);return '<div class="card">'+fav(r[I.l])+'<a class="rname" target="_blank" rel="noopener" href="'+safe(r[I.l])+'">'+e(r[I.n])+'</a><div class="meta">'+e([r[I.src],r[I.g],r[I.cost]].filter(Boolean).join(' · '))+(String(r[I.show]).toUpperCase()==='FALSE'?' · <b>private</b>':'')+'</div>'+(r[I.d]?'<div class="meta">'+e(r[I.d].slice(0,110))+'</div>':'')+'<div>'+c.map(function(x){return '<span class="chip">'+e(x)+'</span>'}).join('')+s.map(function(x){return '<span class="chip sel">'+e(x)+'</span>'}).join('')+(!c.length&&!s.length&&r[I.sk]?'<span class="chip g">'+e(sp(r[I.sk])[0])+'</span>':'')+'</div><div style="margin-top:6px">'+(inPlan?PARTS.map(function(p){return ''}).join('')+'<select data-addto="'+e(r[I.id])+'"><option value="">+ Add to…</option>'+PARTS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select>':'<button data-a="pick" data-id="'+e(r[I.id])+'">+ Add to plan</button>')+adaptBtn(r[I.l],r[I.n])+'</div></div>'}
+function flow(){var k=cl();$('flow').innerHTML=PARTS.map(function(pt){var r=k.filter(function(x){return x['Lesson Part']===pt});return '<div class="part"><h3>'+pt+'</h3>'+(r.length?r.map(function(x){return '<div class="pr"><span class="n">'+fav(x.Link)+'<a class="rname" target="_blank" rel="noopener" href="'+safe(x.Link)+'">'+e(x['Resource Name'])+'</a></span><select data-mv="'+e(x['Resource ID'])+'">'+PARTS.map(function(q){return '<option'+(q===pt?' selected':'')+'>'+q+'</option>'}).join('')+'</select>'+adaptBtn(x.Link,x['Resource Name'])+'<button class="x" title="Remove" data-a="rm" data-id="'+e(x['Resource ID'])+'">✕</button><input data-note="'+e(x['Resource ID'])+'" placeholder="How you will use it" value="'+e(x.Note)+'"></div>'}).join(''):'<div class="empty">Nothing here yet</div>')+'</div>'}).join('')+ULINK()}
+/* ===== end v2 ===== */
+</script>
+<!-- ===================== PLANNER PREVIEW IMAGES ADD-ON (start) =====================
+     Adds a picture (or a subject icon) to the top of every resource card in the planner.
+     Images come from the library's "Preview Image" column via getPreviewMapPlanner().
+     To remove: delete everything between the two ADD-ON markers. -->
+<style>
+  .pv-thumb { display:block; margin:0 0 12px; height:110px; border-radius:10px; overflow:hidden;
+              background:#f3f1ea; border:1px solid #ece8de; position:relative; text-decoration:none; }
+  .pv-thumb img { width:100%; height:100%; object-fit:contain; background:#fff; display:block; transition:transform .25s; }
+  .pv-thumb:hover img { transform:scale(1.03); }
+  .pv-thumb.shot img { object-fit:cover; object-position:top; }
+  .pv-ico { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:6px; }
+  .pv-ico b { font-size:46px; line-height:1; }
+  .pv-ico span { font-size:12px; font-weight:600; letter-spacing:.02em; color:#5f6b6c; text-transform:uppercase; }
+  .pv-badge { position:absolute; left:8px; bottom:8px; background:rgba(255,255,255,.92); border-radius:6px; padding:2px 7px;
+              font-size:11px; font-weight:700; color:#3d4a4b; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  body.pv-off .pv-thumb { display:none; }
+  #pvToggle { margin-left:8px; border:1px solid #d6d2c6; background:#fff; border-radius:8px; padding:0 12px; height:38px;
+              font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; }
+  #pvToggle.on { background:#e6f1ef; border-color:#2f6f73; color:#1f4d50; font-weight:600; }
+</style>
+<script type="text/plain" data-app>
+(function () {
+  var MAP = {}, loaded = false;
+  var on = true;
+  try { on = localStorage.getItem('pvPictures') !== 'off'; } catch (e) {}
+  if (!on) document.body.classList.add('pv-off');
+
+  // Same hash as pvHash_() in Previews.gs
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+
+  // Subject icon + tint when there's no picture
+  var ICONS = [
+    [/\bmath|number|count|addition|subtract|fraction|multipl|division|place value|money|time|measure|geometry|shape/i, '🔢', '#e8f0fb'],
+    [/read|phonic|letter|alphabet|book|literacy|vocab|comprehension|sight word|ela\b|poem|story/i, '📖', '#fbf0e3'],
+    [/writ|handwriting|cursive|grammar|spelling|sentence/i, '✏️', '#fbf0e3'],
+    [/science|space|weather|plant|animal|life cycle|habitat|earth|energy|matter|moon|water cycle|body/i, '🔬', '#e7f5ee'],
+    [/social studies|history|map|geograph|econom|citizen|community|government|culture/i, '🌎', '#e9f3f8'],
+    [/\bsel\b|feeling|emotion|social skill|friend|calm|coping|kindness|self-?regulat|zones/i, '💛', '#fdf6d8'],
+    [/behavior|aba\b|token|reinforc|visual schedule|first.?then|fba|bip|data sheet/i, '⭐', '#fdf2e0'],
+    [/art|color|craft|draw|music|coloring/i, '🎨', '#f8ecf3'],
+    [/life skill|vocational|task box|work task|cooking|safety|job/i, '🧺', '#eef3e6'],
+    [/motor|occupational|\bot\b|sensory|cutting|tracing/i, '✋', '#f1edf8'],
+    [/speech|language|communication|aac|articulation/i, '💬', '#eaf2f6'],
+    [/holiday|season|halloween|christmas|thanksgiving|valentine|spring|winter|summer|fall|back to school/i, '🎉', '#fbeef0'],
+    [/iep|form|assessment|checklist|staff|training|plan/i, '📋', '#eef0f2']
+  ];
+  function iconFor(card) {
+    var href = linkOf(card), r = null;
+    if (window.L && L.length && window.I) {
+      if (!window.__LM) { window.__LM = {}; L.forEach(function (x) { __LM[String(x[I.l]).trim()] = x; }); }
+      r = __LM[String(href).trim()];
+    }
+    if (r && window.CATI && CATI[r[I.cat]]) return [null, CATI[r[I.cat]][0], CATI[r[I.cat]][1]];
+    var t = r ? (r[I.subj] + ' ' + r[I.n]) : (((card.querySelector('.rname') || card).innerText) || '').slice(0, 400);
+    for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(t)) return ICONS[i];
+    return [null, '📄', '#f3f1ea'];
+  }
+  function host(u) { var m = String(u).match(/^https?:\/\/(?:www\.)?([^\/]+)/i); return m ? m[1] : ''; }
+  function label(u) {
+    var h = host(u);
+    if (/teacherspayteachers/.test(h)) return 'TPT';
+    if (/k5learning/.test(h)) return 'K5 Learning';
+    if (/superteacherworksheets/.test(h)) return 'Super Teacher';
+    if (/dropbox/.test(h)) return /\/fo\//.test(u) ? 'Dropbox folder' : 'Dropbox file';
+    if (/canva/.test(h)) return 'Canva';
+    if (/docs\.google|drive\.google/.test(h)) return 'Google';
+    return h;
+  }
+
+  function linkOf(card) {
+    var as = card.querySelectorAll('a[href]');
+    for (var i = 0; i < as.length; i++) { var h = as[i].getAttribute('href'); if (/^https?:\/\//i.test(h) && !/script\.google\.com/.test(h)) return h; }
+    return '';
+  }
+  function decorate(card) {
+    if (card.getAttribute('data-pv') === (loaded ? '2' : '1')) return;
+    var href = linkOf(card);
+    if (!href) return;
+    var old = card.querySelector(':scope > .pv-thumb'); if (old) old.remove();
+    card.setAttribute('data-pv', loaded ? '2' : '1');
+    var src = MAP[hash(href.trim())];
+    var a = document.createElement('a');
+    a.className = 'pv-thumb'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
+    var ic = iconFor(card);
+    var iconHtml = '<div class="pv-ico" style="background:' + ic[2] + '"><b>' + ic[1] + '</b><span>' + label(href) + '</span></div>';
+    if (src) {
+      if (/mshots/.test(src)) a.classList.add('shot');
+      var img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { a.innerHTML = iconHtml; };
+      img.src = src; a.appendChild(img);
+      var b = document.createElement('span'); b.className = 'pv-badge'; b.textContent = label(href); a.appendChild(b);
+    } else {
+      a.innerHTML = iconHtml;
+    }
+    card.insertBefore(a, card.firstChild);
+  }
+  var queued = false;
+  function scan() {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      if (document.body.classList.contains('pv-off')) return;
+      var cards = document.querySelectorAll('.card:not(.plan)');
+      for (var i = 0; i < cards.length; i++) decorate(cards[i]);
+    });
+  }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+
+
+  scan();
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(function (m) { MAP = m || {}; loaded = true; scan(); })
+      .withFailureHandler(function () { loaded = true; scan(); })
+      .getPreviewMapPlanner();
+  }
+})();
+</script>
+<!-- ===================== PLANNER PREVIEW IMAGES ADD-ON (end) ===================== -->
+</body></html>
