@@ -19,6 +19,9 @@ function chosen(){var b=lsGet('lp:banks',null);return b||(mode()==='local'?['sta
 var m=/[#&]connect=([^&]+)/.exec(location.hash);
 if(m){try{var o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(o.url&&o.key)lsSet('lp:conn',{url:o.url,key:o.key})}catch(x){}history.replaceState(null,'',location.pathname+location.search)}
 window.__P={};new URLSearchParams(location.search).forEach(function(v,k){window.__P[k]=v});
+/* Teacher Hub: the shared hub teachers can join (optional). Plans come back from it as #hubplan=<data>. */
+var HUB=window.LP_HUB_URL||'https://cap136.github.io/TeacherHub/',HUBIN=null;
+(function(){var m=location.hash.match(/^#hubplan=([\w-]+)/);if(!m)return;try{HUBIN=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(x){}history.replaceState(null,'',location.pathname+location.search)})();
 
 /* ---------- the Google Sheet (Connect script) ---------- */
 function remote(fn,args,c){c=c||conn();if(!c)return Promise.reject(new Error('Not connected'));
@@ -83,10 +86,12 @@ function $(i){return document.getElementById(i)}
 function hideApp(){var N=$('nav');if(N)N.innerHTML='';var nb=document.querySelector('[data-a="newPlan"]');if(nb)nb.style.display='none'}
 function btns(){var r=document.querySelector('.brand .right');if(!r||$('lpBanks'))return;
   r.insertAdjacentHTML('beforeend','<span id="lpMode" style="font-weight:800;font-size:13px;opacity:.9">'+(mode()==='local'?'🧪 Try it mode':'🔗 Google Sheet')+'</span><button id="lpBanks" style="color:var(--ink)" title="Choose the libraries to pull from">📚 Banks</button><button id="lpConn" style="color:var(--ink)" title="Settings and connection">⚙️</button>');
-  $('lpBanks').onclick=banksPanel;$('lpConn').onclick=function(){setupScreen()}}
+  $('lpBanks').onclick=banksPanel;$('lpConn').onclick=function(){setupScreen()};
+  r.insertAdjacentHTML('beforeend','<button id="lpHub" style="color:var(--ink)" title="Share plans and plan with other teachers">Teacher Hub</button>');$('lpHub').onclick=hubPanel}
 function startApp(cfg){window.__CFG=cfg||{};document.title=(__CFG['School name']?__CFG['School name']+' – ':'')+'Lesson Planner';btns();
   [].slice.call(document.querySelectorAll('script[type="text/plain"][data-app]')).forEach(function(s){var n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n)});
-  if(__P.paths)setTimeout(function(){pathsFlow(__P.paths)},300)}
+  if(__P.paths)setTimeout(function(){pathsFlow(__P.paths)},300);
+  if(HUBIN)setTimeout(hubImport,400)}
 
 function overlay(html){var o=$('lpOv');if(!o){o=document.createElement('div');o.id='lpOv';o.style.cssText='position:fixed;inset:0;background:rgba(29,22,38,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto';document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove()}}
   o.innerHTML='<div class="sec" style="max-width:720px;width:100%;margin:0">'+html+'</div>';return o}
@@ -280,6 +285,36 @@ function pickDialog(b,n){addonFeed(b).then(function(f){var all=[];f.units.forEac
 function pathsFlow(n){bankList().then(function(l){var b=l.filter(function(x){return x.addon&&x.id==='paths'})[0];if(!b)return;
   if(unlocked(b))pickDialog(b,n);else gateDialog(b,null,function(){pickDialog(b,n)})})}
 document.addEventListener('DOMContentLoaded',function(){var g=__P.pathsgate;if(g&&RANK[g])bankList().then(function(l){var b=l.filter(function(x){return x.addon&&x.id==='paths'})[0];if(b)gateDialog(b,g,function(){})})});
+
+/* ---------- Teacher Hub ---------- */
+function hubEnc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function hubPanel(){var plans=(window.P||[]).filter(function(p){return p.Status!=='Archived'}),cur=window.S&&S.cur&&S.cur['Plan ID'];
+  plans.sort(function(a,b){return String(b.Date||'').localeCompare(String(a.Date||''))});
+  var o=overlay('<div class="bar" style="justify-content:space-between"><h2>Teacher Hub</h2><button data-x>✕</button></div>'+
+    '<p class="meta" style="margin-top:0">A shared space for teachers: post, share lesson plans, leave notes on each other\'s plans and plan on a drag-and-drop calendar. Joining is up to you. Tap <b>Open Teacher Hub</b> and choose <b>Ask to join</b>.</p>'+
+    '<div class="bar"><a class="pri" style="padding:7px 12px;border-radius:8px;text-decoration:none;color:#fff" href="'+esc(HUB)+'" target="_blank" rel="noopener">Open Teacher Hub</a></div>'+
+    '<h2 style="margin-top:16px">Share plans</h2><p class="meta" style="margin-top:0">Pick plans to send. In the hub you choose who can see them: just you, teachers you pick, or the whole hub. Group stays here, and Supports, Data and Notes are left out unless you choose to include them there.</p>'+
+    (plans.length?'<div style="max-height:46vh;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:4px 10px">'+plans.map(function(p){var id=p['Plan ID'];return '<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:400;cursor:pointer"><input type="checkbox" data-hp="'+esc(id)+'"'+(id===cur?' checked':'')+' style="width:20px;height:20px"><span><b>'+esc(p.Title||'Untitled plan')+'</b> <span class="meta">'+esc([p.Subject,p['Grade Band'],p.Date].filter(Boolean).join(' · '))+'</span></span></label>'}).join('')+'</div>':'<p class="meta">No plans yet. Make one first, then share it here.</p>')+
+    '<div class="bar" style="margin-top:12px"><button class="pri" data-hgo'+(plans.length?'':' disabled')+'>Send to Teacher Hub</button><span class="meta" id="hubMsg"></span></div>');
+  o.querySelector('[data-x]').onclick=function(){o.remove()};
+  var go=o.querySelector('[data-hgo]');if(go)go.onclick=function(){var ids=[].map.call(o.querySelectorAll('[data-hp]:checked'),function(c){return c.dataset.hp});
+    if(!ids.length){$('hubMsg').textContent='Tick at least one plan.';return}
+    var K=window.K||[],out=ids.map(function(id){var p=(window.P||[]).filter(function(x){return x['Plan ID']===id})[0],c={};for(var k in p)if(['Plan ID','Group','Share','Updated','Status'].indexOf(k)<0)c[k]=p[k];
+      return {plan:c,links:K.filter(function(k){return k['Plan ID']===id}).map(function(k){return {name:k['Resource Name'],link:k.Link,part:k['Lesson Part'],note:k.Note||''}})}});
+    var url=HUB+'#lp='+hubEnc({v:1,from:location.href.split('#')[0].split('?')[0],plans:out});
+    if(url.length>60000){$('hubMsg').textContent='That is too much to send at once. Try fewer plans.';return}
+    window.open(url,'_blank','noopener');$('hubMsg').textContent='Opened Teacher Hub in a new tab. Finish sharing there.'}}
+function hubImport(){var d=HUBIN;HUBIN=null;if(!d||!d.plans||!d.plans.length)return;var x=d.plans[0],p=x.plan||{},links=x.links||[];
+  var o=overlay('<div class="bar" style="justify-content:space-between"><h2>Add from Teacher Hub</h2><button data-x>✕</button></div>'+
+    '<p><b>'+esc(p.Title||'Untitled plan')+'</b><br><span class="meta">'+esc([p.Subject,p['Grade Band']].filter(Boolean).join(' · '))+(links.length?' · '+links.length+' resources':'')+'</span></p>'+
+    '<label>Date</label><input type="date" id="hiD" value="'+esc(/^\d{4}-\d\d-\d\d$/.test(p.Date||'')?p.Date:'')+'">'+
+    '<div class="bar" style="margin-top:12px"><button class="pri" id="hiGo">Add to my planner</button><span class="meta" id="hiMsg"></span></div>');
+  o.querySelector('[data-x]').onclick=function(){o.remove()};
+  o.querySelector('#hiGo').onclick=function(){var b=this,plan={};for(var k in p)plan[k]=p[k];plan['Plan ID']='';plan.Date=o.querySelector('#hiD').value;plan.Status=plan.Status||'Planning';b.disabled=true;$('hiMsg').textContent='Adding…';
+    call('savePlan',[plan]).then(function(id){return call('savePlanResources',[id,links.map(function(l,i){return {rid:'hub:'+i,name:l.name,link:l.link,part:l.part||'Teacher Prep',note:l.note||''}})]).then(function(){return id})}).then(function(id){
+      o.querySelector('.sec').innerHTML='<h2>Added</h2><p class="meta">'+esc(plan.Title||'The plan')+' is plan '+esc(id)+(plan.Date?' on '+esc(plan.Date):'')+'.</p><div class="bar"><button class="pri" id="hiOpen">Open the plan</button></div>';
+      o.querySelector('#hiOpen').onclick=function(){location.href=location.pathname+'?open='+encodeURIComponent(id)}},
+     function(er){b.disabled=false;$('hiMsg').textContent='Could not add it: '+er.message})}}
 
 window.LP_SETUP=setupScreen;
 

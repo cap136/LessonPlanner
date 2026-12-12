@@ -41,6 +41,10 @@ Preview any version's screen without unlocking anything: `?pathsgate=honor`, `?p
 
 The honor and code versions work in the browser, and the PATHS Extended site is public, so they are a courtesy lock, not security. The login version is the only one that checks who someone is. Only PATHS Extended's own games and printables, plus links, are shared through the add-on. No PATHS lesson scripts are copied into it.
 
+## Teacher Hub
+
+The **Teacher Hub** button (top right) opens a panel to join the Teacher Hub (https://cap136.github.io/TeacherHub/) and to send plans there. In the hub, teachers share plans, leave notes on them and plan on a drag-and-drop calendar. Plans sent back from the hub open here as `#hubplan=…` and are added with their resources and date. To point a copy at a different hub, set `window.LP_HUB_URL` before `lp-bridge.js` loads.
+
 ## Set up your own copy
 
 1. Click **Use this template** → **Create a new repository**, name it `LessonPlanner`, choose **Public**.
