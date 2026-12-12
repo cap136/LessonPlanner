@@ -22,6 +22,25 @@ Tap **📚 Banks** to choose which libraries the planner pulls from. They show u
 
 **Add or change a bank:** banks are files in the `banks` folder. Each one is `{ "head": [...], "rows": [[...], ...] }` using the same columns as the sheet's **All Resources** tab (or **Standards** tab for a standards bank). Add the file, then add a line for it in `banks/index.json` (`id`, `file`, `emoji`, `name`, `about`, `kind`: `resources` or `standards`, `count`). Banks are public, like the rest of this site: only put in resources you're happy to share.
 
+## PATHS Extended add-on
+
+A locked bank for teachers who use PATHS. Once it's unlocked, PATHS Extended games, Stand or Sit, worksheets, cue cards, read-alouds and lesson slides show up in Resources (383 links, Units 1 to 10). **Add a PATHS lesson to a plan** (in 📚 Banks) builds a plan for any lesson, with everything attached to the right part of the lesson.
+
+- **From PATHS Extended:** every lesson page has an **Add to my Lesson Planner** button. It opens `?paths=12`, which unlocks first if needed and then adds Lesson 12.
+- **Lesson data:** read live from PATHS Extended (`planner/paths-lessons.json` in that repo), so new games show up here without changing this site.
+
+There are three versions. Pick one by setting `"gate"` on the `paths` entry in `banks/index.json`:
+
+| `"gate"` | What teachers do | How strong |
+| --- | --- | --- |
+| `"honor"` | Tick "My classroom or school uses the PATHS curriculum." | Honor system |
+| `"code"` | Type an access code you gave them. Make codes with `addons/make-code.html` and paste the fingerprint into `"codes"`. Delete a line to retire a code. | Soft lock: keeps casual visitors out |
+| `"login"` | Type their school email, get a 6-digit code by email, and sign in. Only emails you approve in your **PATHS Access** sheet get in, and you can turn anyone off. Set up `connect/paths-addon-login.gs` (steps at the top of the file) and put its Web app URL in `"loginUrl"`. | Checks a real list |
+
+Preview any version's screen without unlocking anything: `?pathsgate=honor`, `?pathsgate=code` or `?pathsgate=login`.
+
+The honor and code versions work in the browser, and the PATHS Extended site is public, so they are a courtesy lock, not security. The login version is the only one that checks who someone is. Only PATHS Extended's own games and printables, plus links, are shared through the add-on. No PATHS lesson scripts are copied into it.
+
 ## Set up your own copy
 
 1. Click **Use this template** → **Create a new repository**, name it `LessonPlanner`, choose **Public**.
@@ -41,6 +60,7 @@ Tap **📚 Banks** to choose which libraries the planner pulls from. They show u
 
 - `?v=home`, `?v=plans`, `?v=cal`, `?v=map`, `?v=res` or `?v=print` opens that view.
 - `?open=P020` opens one plan.
+- `?paths=12` adds PATHS Lesson 12 to a plan (unlocks the add-on first if needed).
 
 ## Files
 
@@ -48,7 +68,9 @@ Tap **📚 Banks** to choose which libraries the planner pulls from. They show u
 | --- | --- |
 | `index.html` | The planner page |
 | `lp-bridge.js` | Connects the page to banks, Try it mode and your Google Sheet |
-| `banks/` | Library banks (`index.json` lists them) |
+| `banks/` | Library banks (`index.json` lists them, including the PATHS add-on) |
+| `addons/make-code.html` | Makes access-code fingerprints for the code version of an add-on |
+| `connect/paths-addon-login.gs` | The sign-in script for the login version of the PATHS add-on |
 | `connect/lesson-planner-connect.gs` | The script that connects the site to your Google Sheet |
 
 If you edit the planner in the sheet's own `Code.gs`, copy the page (everything inside `PAGE_`) into `index.html`. Keep the `<script src="lp-bridge.js">` line at the top, and change every other `<script>` tag in the page to `<script type="text/plain" data-app>`.

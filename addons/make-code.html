@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Make an add-on access code</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:30px auto;padding:0 16px;color:#1d1626}input,textarea{width:100%;font-size:18px;padding:10px;border:2px solid #ccc;border-radius:10px;box-sizing:border-box}button{font-size:16px;padding:10px 16px;border-radius:10px;border:0;background:#5b3fd6;color:#fff;font-weight:700;margin-top:10px;cursor:pointer}code{background:#f2eefc;padding:2px 6px;border-radius:6px}.meta{color:#666}</style></head>
+<body><h1>Make an access code</h1>
+<p class="meta">For the "code" version of an add-on. Type the code you will hand out. This page turns it into a fingerprint you paste into <code>banks/index.json</code>, so the real code is never stored on the site. Nothing typed here is sent anywhere.</p>
+<label><b>Code to hand out</b></label><input id="c" placeholder="for example PATHS-FRIENDS-26" autocomplete="off">
+<button id="go">Make the fingerprint</button>
+<div id="out" hidden><p><b>Paste this line inside the add-on's <code>"codes"</code> list</b> (keep the quotes; add a comma if there are other codes):</p><textarea id="h" rows="3" readonly></textarea><button id="cp">Copy</button><p class="meta">Teachers can type it with any capitals or spaces; it is checked as <span id="n"></span>. To retire a code, delete its line from the list.</p></div>
+<script>
+function norm(t){return String(t||'').trim().toUpperCase().replace(/\s+/g,'')}
+document.getElementById('go').onclick=function(){var t=norm(document.getElementById('c').value);if(!t)return;
+ crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){var h=[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+ document.getElementById('h').value='"'+h+'"';document.getElementById('n').textContent=t;document.getElementById('out').hidden=false})};
+document.getElementById('cp').onclick=function(){var a=document.getElementById('h');a.select();navigator.clipboard.writeText(a.value).then(function(){document.getElementById('cp').textContent='Copied'})};
+</script></body></html>

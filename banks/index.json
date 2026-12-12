@@ -53,5 +53,22 @@
   "count": 114,
   "plans": 16,
   "file": "example-school.json"
+ },
+ {
+  "id": "paths",
+  "emoji": "",
+  "name": "PATHS Extended (add-on)",
+  "about": "Games, Stand or Sit, worksheets, cue cards, read-alouds and lesson slides for PATHS Units 1 to 10, linked lesson by lesson. Add a PATHS lesson to a plan in one step.",
+  "kind": "resources",
+  "count": 383,
+  "addon": {
+   "gate": "code",
+   "feed": "https://cap136.github.io/paths-extended/planner/paths-lessons.json",
+   "codes": [
+    "a6ff693701d630879dbe69c8398e0a0a4419f07143cdaa69f0fa06cf99b4ddcf"
+   ],
+   "loginUrl": "",
+   "contact": "Caitlin Phillips"
+  }
  }
 ]
